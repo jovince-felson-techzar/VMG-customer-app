@@ -1,0 +1,38 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="393" height="852" viewBox="0 0 393 852" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Map" clip-path="url(#clip0_0_67)">
+<path id="Vector" d="M393 0H0V852H393V0Z" fill="#EDF1F5"/>
+<path id="Vector_2" d="M270 60H200C194.477 60 190 64.4772 190 70V150C190 155.523 194.477 160 200 160H270C275.523 160 280 155.523 280 150V70C280 64.4772 275.523 60 270 60Z" fill="#DCEDD7"/>
+<path id="Vector_3" d="M108 230H12C5.37258 230 0 235.373 0 242V298C0 304.627 5.37258 310 12 310H108C114.627 310 120 304.627 120 298V242C120 235.373 114.627 230 108 230Z" fill="#DCEDD7"/>
+<path id="Vector_4" d="M368 410H282C275.373 410 270 415.373 270 422V478C270 484.627 275.373 490 282 490H368C374.627 490 380 484.627 380 478V422C380 415.373 374.627 410 368 410Z" fill="#DCEDD7"/>
+<path id="Vector_5" d="M-10 470C80 440 140 500 230 480C320 460 360 520 410 490V860H-10V470Z" fill="#D3E4F4"/>
+<g id="Group">
+<g id="Vector_6">
+<path d="M-10 200H410Z" fill="black"/>
+<path d="M-10 200H410" stroke-width="12" stroke-linecap="round" stroke="white"/>
+</g>
+<g id="Vector_7">
+<path d="M150 -10V860Z" fill="black"/>
+<path d="M150 -10V860" stroke-width="12" stroke-linecap="round" stroke="white"/>
+</g>
+<g id="Vector_8">
+<path d="M-10 60L150 200Z" fill="black"/>
+<path d="M-10 60L150 200" stroke-width="9" stroke-linecap="round" stroke="white"/>
+</g>
+<g id="Vector_9">
+<path d="M150 330L410 455Z" fill="black"/>
+<path d="M150 330L410 455" stroke-width="9" stroke-linecap="round" stroke="white"/>
+</g>
+<g id="Vector_10">
+<path d="M60 -10V860ZM300 -10V860ZM-10 330H410ZM-10 120H410ZM-10 420H410ZM220 -10L330 860Z" fill="black"/>
+<path d="M60 -10V860M300 -10V860M-10 330H410M-10 120H410M-10 420H410M220 -10L330 860" stroke-width="5" stroke-linecap="round" stroke="white"/>
+</g>
+</g>
+<path id="Vector_11" d="M80 130L150 200V330L255 380" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_12" d="M80 130L150 200V330L255 380" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#014991"/>
+</g>
+<defs>
+<clipPath id="clip0_0_67">
+<rect width="393" height="852" fill="white"/>
+</clipPath>
+</defs>
+</svg>
