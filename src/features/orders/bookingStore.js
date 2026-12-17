@@ -13,9 +13,10 @@ export const createId = prefix => `${prefix}-${(nextId += 1)}`;
 
 /*
  * A stop ("place") in the draft:
- *   { id, savedLocationId?, locationName, address, city, state, postalCode }
+ *   { id, savedLocationId?, locationName, address, city, state, postalCode, latitude?, longitude? }
  * savedLocationId is set when the place was picked from the customer's
- * saved places (GET /bookings/me/locations).
+ * saved places (GET /bookings/me/locations); latitude / longitude when it
+ * was pinned on the map (or the saved place has them).
  */
 
 /** One line shown on a stop row, e.g. "Hicom Glenmarie, Jalan U1/46, SHAH ALAM". */
@@ -162,6 +163,8 @@ const toPlace = stop => ({
   city: stop.city,
   state: stop.state,
   postalCode: stop.postalCode ?? null,
+  latitude: stop.latitude ?? null,
+  longitude: stop.longitude ?? null,
 });
 
 /**
@@ -317,6 +320,10 @@ const toStopPayload = stop =>
         city: stop.city,
         state: stop.state,
         postalCode: stop.postalCode || null,
+        // Pinned on the map: the driver gets the exact point.
+        ...(stop.latitude != null && stop.longitude != null
+          ? { latitude: stop.latitude, longitude: stop.longitude }
+          : null),
       };
 
 /** Backend field path → words the customer knows, e.g. "body.routes.1.dropoffs.0.city" → "Route 2, drop-off 1". */

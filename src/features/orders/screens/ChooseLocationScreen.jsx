@@ -1,5 +1,16 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Alert,
+  BackHandler,
+  PermissionsAndroid,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Geolocation from '@react-native-community/geolocation';
+import NavBar from '../../../components/layout/NavBar';
 import ScreenLayout from '../../../components/layout/ScreenLayout';
 import AppText from '../../../components/ui/AppText';
 import Button from '../../../components/ui/Button';
@@ -9,7 +20,13 @@ import GroupedList from '../../../components/ui/GroupedList';
 import IconCircle from '../../../components/ui/IconCircle';
 import SearchField from '../../../components/ui/SearchField';
 import SelectSheet from '../../../components/ui/SelectSheet';
-import { bookingStore, getCustomerPlace, setStopPlace } from '../bookingStore';
+import MapPicker from '../components/MapPicker';
+import {
+  bookingStore,
+  getBookingErrorMessage,
+  getCustomerPlace,
+  setStopPlace,
+} from '../bookingStore';
 import {
   ALL_CITIES,
   CITIES_BY_STATE,
@@ -29,6 +46,7 @@ import {
 } from '../../../constants/theme';
 import {
   LocationBuildingIcon,
+  LocationCurrentIcon,
   LocationRecentIcon,
   LocationSavedIcon,
 } from '../../../assets/icons';
@@ -36,8 +54,41 @@ import MapImage from '../../../assets/images/map.svg';
 
 const SEARCH_DELAY_MS = 300;
 const SAVED_PLACES_LIMIT = 20;
+const ADDRESS_LOOKUP_DELAY_MS = 600; // after the map stops moving
+// Map start when the stop has no pinned position yet: central Kuala Lumpur.
+const DEFAULT_MAP_CENTER = { latitude: 3.139, longitude: 101.6869 };
+const DEFAULT_MAP_ZOOM = 12;
 
-const EMPTY_FORM = { locationName: '', address: '', state: '', city: '', postalCode: '' };
+const EMPTY_FORM = {
+  locationName: '',
+  address: '',
+  state: '',
+  city: '',
+  postalCode: '',
+  latitude: null, // set when the address came from "Choose on map"
+  longitude: null,
+};
+
+Geolocation.setRNConfiguration({ skipPermissionRequests: false, authorizationLevel: 'whenInUse' });
+
+/** The phone's position ({ latitude, longitude }); asks for permission first on Android. */
+const getCurrentPosition = async () => {
+  if (Platform.OS === 'android') {
+    const result = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    );
+    if (result !== PermissionsAndroid.RESULTS.GRANTED) {
+      throw new Error('permission');
+    }
+  }
+  return new Promise((resolve, reject) =>
+    Geolocation.getCurrentPosition(
+      position => resolve(position.coords),
+      reject,
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    ),
+  );
+};
 
 const sameAddress = (a, b) =>
   a.address.toLowerCase() === b.address.toLowerCase() &&
@@ -107,17 +158,121 @@ const useSavedPlaces = search => {
  * Params: { routeId, kind: 'pickups'|'dropoffs', stopId? } – without
  * `stopId` the chosen place is added as a new stop.
  *
- * The customer picks their registered address or a saved place, or
- * enters a new address (address + state + city are required by the API).
+ * The customer picks their registered address or a saved place, enters a
+ * new address by hand, or pins it on the map ("Choose on map" – the pin's
+ * address is looked up by the backend and opened in the same form to check).
+ * Address + state + city are required by the API.
  */
 const ChooseLocationScreen = ({ navigation, route }) => {
   const { routeId, kind, stopId } = route.params ?? {};
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const typed = query.trim();
   const { places, failed } = useSavedPlaces(typed);
 
   const [form, setForm] = useState(null); // null = search list, object = new-address form
   const [selectField, setSelectField] = useState(null); // 'state' | 'city'
+
+  /* ── Choose on map ── */
+  const [mapOpen, setMapOpen] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
+  const [locating, setLocating] = useState(false);
+  // Address under the pin: { status: 'moving'|'loading'|'found'|'error', place?, message? }
+  const [pin, setPin] = useState({ status: 'loading' });
+  const mapRef = useRef(null);
+  const lookupTimer = useRef(null);
+  const latestLookup = useRef(0); // a slow answer for an old pin position is ignored
+
+  // Start the map at the stop's pinned position when it has one.
+  const mapStart = useMemo(() => {
+    const stop = bookingStore
+      .get()
+      .routes.find(item => item.id === routeId)
+      ?.[kind]?.find(item => item.id === stopId);
+    return stop?.latitude != null && stop?.longitude != null
+      ? { center: { latitude: stop.latitude, longitude: stop.longitude }, zoom: undefined }
+      : { center: DEFAULT_MAP_CENTER, zoom: DEFAULT_MAP_ZOOM };
+  }, [kind, routeId, stopId]);
+
+  const onMapMoveStart = useCallback(() => {
+    clearTimeout(lookupTimer.current);
+    latestLookup.current += 1;
+    setPin({ status: 'moving' });
+  }, []);
+
+  const onMapCenterChange = useCallback(({ latitude, longitude }) => {
+    clearTimeout(lookupTimer.current);
+    const lookup = (latestLookup.current += 1);
+    setPin({ status: 'loading' });
+    lookupTimer.current = setTimeout(async () => {
+      try {
+        const response = await orderService.reverseGeocode(latitude, longitude);
+        if (lookup === latestLookup.current) {
+          setPin({ status: 'found', place: response.data?.data });
+        }
+      } catch (error) {
+        if (lookup === latestLookup.current) {
+          setPin({ status: 'error', message: getBookingErrorMessage(error) });
+        }
+      }
+    }, ADDRESS_LOOKUP_DELAY_MS);
+  }, []);
+
+  useEffect(() => () => clearTimeout(lookupTimer.current), []);
+
+  const locate = useCallback(async () => {
+    setLocating(true);
+    try {
+      const { latitude, longitude } = await getCurrentPosition();
+      mapRef.current?.moveTo(latitude, longitude);
+    } catch (error) {
+      Alert.alert(
+        "Couldn't get your location",
+        error.message === 'permission'
+          ? 'Allow location access for VMG in your phone settings, or move the map to your location.'
+          : 'Turn on location (GPS) and try again, or move the map to your location.',
+      );
+    } finally {
+      setLocating(false);
+    }
+  }, []);
+
+  const openMap = useCallback(() => {
+    setPin({ status: 'loading' });
+    setMapFailed(false);
+    setMapOpen(true);
+  }, []);
+
+  /** Pin confirmed: open the address form filled from the map, to check before using it. */
+  const useMapPlace = () => {
+    const place = pin.place;
+    setForm({
+      locationName: place.locationName ?? '',
+      address: place.address ?? '',
+      state: place.state ?? '',
+      city: place.city ?? '',
+      postalCode: place.postalCode ?? '',
+      latitude: place.latitude,
+      longitude: place.longitude,
+    });
+    setMapOpen(false);
+  };
+
+  // Android back closes the map / form first instead of leaving the screen.
+  useEffect(() => {
+    if (!mapOpen && !form) {
+      return undefined;
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (mapOpen) {
+        setMapOpen(false);
+      } else {
+        setForm(null);
+      }
+      return true;
+    });
+    return () => subscription.remove();
+  }, [form, mapOpen]);
 
   // The signed-in customer's registered address (hidden when the search doesn't match it).
   const registered = useMemo(() => {
@@ -150,6 +305,8 @@ const ChooseLocationScreen = ({ navigation, route }) => {
       city: place.city,
       state: place.state,
       postalCode: place.postalCode,
+      latitude: place.latitude ?? null,
+      longitude: place.longitude ?? null,
     });
 
   /* ── New-address form ── */
@@ -168,12 +325,98 @@ const ChooseLocationScreen = ({ navigation, route }) => {
       city: form.city,
       state: form.state,
       postalCode: form.postalCode.trim() || null,
+      latitude: form.latitude,
+      longitude: form.longitude,
     });
 
   const selectOptions =
     selectField === 'state'
       ? getOptionLabels('states')
       : CITIES_BY_STATE[form?.state] ?? ALL_CITIES;
+
+  /* ── Map view (full screen, no scroll view: the map needs all pan gestures) ── */
+  if (mapOpen) {
+    const pinText = {
+      moving: { title: 'Move the map to place the pin', subtitle: ' ' },
+      loading: { title: 'Finding address…', subtitle: ' ' },
+      found: {
+        title: pin.place?.locationName || pin.place?.address || 'Pinned location',
+        subtitle: [pin.place?.locationName ? pin.place?.address : null, pin.place?.city, pin.place?.state]
+          .filter(Boolean)
+          .join(', '),
+      },
+      error: { title: 'No address here', subtitle: pin.message },
+    }[pin.status];
+
+    return (
+      <View style={[styles.mapScreen, { paddingTop: insets.top }]}>
+        <NavBar
+          title={kind === 'pickups' ? 'Pickup point' : 'Destination'}
+          backLabel="Back"
+          onBack={() => setMapOpen(false)}
+        />
+
+        <View style={styles.mapArea}>
+          {mapFailed ? (
+            <View style={styles.mapFallback}>
+              <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.center}>
+                The map could not load. Check your internet connection, or go back and enter the
+                address.
+              </AppText>
+            </View>
+          ) : (
+            <MapPicker
+              ref={mapRef}
+              initialCenter={mapStart.center}
+              initialZoom={mapStart.zoom}
+              onMoveStart={onMapMoveStart}
+              onCenterChange={onMapCenterChange}
+              onLoadError={() => setMapFailed(true)}
+            />
+          )}
+
+          {/* Pin fixed in the middle: the map moves under it. */}
+          <View style={styles.mapPinLayer} pointerEvents="none">
+            <View style={styles.pin}>
+              <View style={styles.pinCentre} />
+            </View>
+          </View>
+
+          <Pressable
+            onPress={locate}
+            disabled={locating || mapFailed}
+            accessibilityRole="button"
+            accessibilityLabel="Use my current location"
+            style={({ pressed }) => [styles.gpsButton, (pressed || locating) && styles.pressed]}
+          >
+            <IconCircle
+              Icon={LocationCurrentIcon}
+              size={AVATAR_SIZES.iconLg}
+              backgroundColor={COLORS.white}
+            />
+          </Pressable>
+        </View>
+
+        <View
+          style={[styles.mapCard, { paddingBottom: Math.max(insets.bottom, SIZES.minBottomInset) }]}
+        >
+          <View style={styles.mapCardTexts}>
+            <AppText variant="headline" numberOfLines={2}>
+              {pinText.title}
+            </AppText>
+            <AppText variant="footnote" color={COLORS.textSecondary} numberOfLines={2}>
+              {pinText.subtitle}
+            </AppText>
+          </View>
+          <Button
+            title="Use this location"
+            onPress={useMapPlace}
+            disabled={pin.status !== 'found'}
+          />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <ScreenLayout
@@ -188,20 +431,33 @@ const ChooseLocationScreen = ({ navigation, route }) => {
         ) : undefined
       }
     >
-      <View style={styles.map}>
+      {/* Map preview: tapping it opens "Choose on map". */}
+      <Pressable
+        onPress={openMap}
+        accessibilityRole="button"
+        accessibilityLabel="Choose on map"
+        style={styles.map}
+      >
         <MapImage width="100%" height={SIZES.mapHeight} preserveAspectRatio="xMidYMid slice" />
         <View style={styles.pinLayer} pointerEvents="none">
           <View style={styles.pin}>
             <View style={styles.pinCentre} />
           </View>
         </View>
-      </View>
+      </Pressable>
 
       <View style={styles.sheet}>
         <View style={styles.grabber} />
 
         {form ? (
-          <FormSection title="NEW ADDRESS">
+          <FormSection
+            title="NEW ADDRESS"
+            note={
+              form.latitude != null
+                ? 'Pinned on the map. Check the address and add a place name if you like.'
+                : undefined
+            }
+          >
             <FormRow
               label="Place name"
               placeholder="Enter place name (optional)"
@@ -256,6 +512,12 @@ const ChooseLocationScreen = ({ navigation, route }) => {
                 highlighted
                 onPress={openForm}
               />
+              <LocationRow
+                Icon={LocationCurrentIcon}
+                title="Choose on map"
+                subtitle="Drop a pin or use your current location"
+                onPress={openMap}
+              />
               {registered ? (
                 <LocationRow
                   Icon={LocationSavedIcon}
@@ -299,6 +561,46 @@ const ChooseLocationScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: SPACING.none,
+  },
+  mapScreen: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+  },
+  mapArea: {
+    flex: 1,
+  },
+  mapFallback: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.screenX,
+    backgroundColor: COLORS.fieldBackground,
+  },
+  center: {
+    textAlign: 'center',
+  },
+  mapPinLayer: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center', // pin centre = map centre = the chosen point
+  },
+  gpsButton: {
+    position: 'absolute',
+    right: SPACING.screenX,
+    bottom: SPACING.s16,
+    borderRadius: RADIUS.full,
+    boxShadow: SHADOWS.sheet,
+  },
+  mapCard: {
+    gap: SPACING.s16,
+    paddingTop: SPACING.s16,
+    paddingHorizontal: SPACING.screenX,
+    borderTopLeftRadius: RADIUS.xxxxl,
+    borderTopRightRadius: RADIUS.xxxxl,
+    backgroundColor: COLORS.white,
+    boxShadow: SHADOWS.sheet,
+  },
+  mapCardTexts: {
+    gap: SPACING.xxs,
   },
   map: {
     height: SIZES.mapHeight,

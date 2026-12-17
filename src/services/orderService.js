@@ -28,6 +28,9 @@ const orderService = {
   createLocation: payload => axiosInstance.post('/bookings/me/locations', payload),
   updateLocation: (id, payload) => axiosInstance.put(`/bookings/me/locations/${id}`, payload),
   removeLocation: id => axiosInstance.delete(`/bookings/me/locations/${id}`),
+
+  /** "Choose on map": pin position → { locationName, address, city, state, postalCode, latitude, longitude }. */
+  reverseGeocode: (lat, lng) => axiosInstance.get('/bookings/me/geocode/reverse', { params: { lat, lng } }),
 };
 
 export default orderService;

@@ -47,6 +47,8 @@ export const TYPOGRAPHY = {
 export const TEXT_FIT = {
   /** Customer / business name in screen headers (largeTitle). */
   headerName: { maxLines: 2, minScale: 0.75 },
+  /** Segmented control labels – one line, shrink a little on narrow phones. */
+  segment: { maxLines: 1, minScale: 0.8 },
 };
 
 /**
