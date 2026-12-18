@@ -1,4 +1,4 @@
-package com.customerapp
+package com.customer
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

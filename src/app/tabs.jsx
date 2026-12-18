@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import TabBar from '../components/layout/TabBar';
 import { TabsContext } from '../components/layout/TabsContext';
 import { COLORS } from '../constants/theme';
+import { usePushNotifications } from '../hooks/usePushNotifications';
 import {
   TabHomeActiveIcon,
   TabHomeIcon,
@@ -68,6 +69,9 @@ const TABS = [
 const MainTabs = ({ navigation, route }) => {
   const [activeKey, setActiveKey] = useState(route.params?.tab ?? 'home');
   const [openedKeys, setOpenedKeys] = useState(() => [activeKey]);
+
+  // Push notifications for the signed-in customer (trip status updates).
+  usePushNotifications();
 
   const switchTab = useCallback(key => {
     setActiveKey(key);

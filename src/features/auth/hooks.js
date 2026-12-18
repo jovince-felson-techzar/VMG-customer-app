@@ -8,6 +8,7 @@ import { registrationStore } from './registrationStore';
 import { sessionStore } from './sessionStore';
 import { buildRegistrationPayload, getRegistrationErrorMessage } from './registrationPayload';
 import { bookingOptionsStore, bookingStore } from '../orders/bookingStore';
+import { unregisterPushToken } from '../../hooks/usePushNotifications';
 
 /* ── Session ───────────────────────────────────────────────── */
 
@@ -125,6 +126,7 @@ export const useSignOut = () => {
         return;
       }
       // Tell the API while the token is still saved, then forget everything.
+      await unregisterPushToken();
       await authService.logout().catch(() => {
         // Signing out locally is enough when the server can't be reached.
       });

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "779561933890",
+    "project_id": "vmg-logistics",
+    "storage_bucket": "vmg-logistics.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:779561933890:android:550118a9fa946c471e61db",
+        "android_client_info": {
+          "package_name": "com.vmg.customer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDB8kyb-nyPXiB-3EOJB_kolJMvtAL8q08"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
