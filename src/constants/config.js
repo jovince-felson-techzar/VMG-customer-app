@@ -6,7 +6,7 @@
  *   Android emulator: http://10.0.2.2:5000/api
  *   Production: the server's https:// URL
  */
-export const API_BASE_URL = 'http://192.168.1.51:5000/api';
+export const API_BASE_URL = 'http://192.168.1.42:5000/api';
 
 export const API_TIMEOUT = 15000;
 
