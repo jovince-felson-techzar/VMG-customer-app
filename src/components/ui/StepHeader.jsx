@@ -4,13 +4,6 @@ import AppText from './AppText';
 import SegmentedProgress from './SegmentedProgress';
 import { COLORS, SPACING } from '../../constants/theme';
 
-/**
- * Registration step header: "STEP x OF y", title, description and a
- * segmented progress bar (Figma "Step Header").
- *
- * @param {number} step  - current step (1-based)
- * @param {number} total - number of steps
- */
 const StepHeader = ({ step, total, title, description, style }) => (
   <View style={[styles.container, style]}>
     <AppText variant="footnoteSemiBold" color={COLORS.primary}>

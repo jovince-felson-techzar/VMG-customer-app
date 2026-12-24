@@ -3,7 +3,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import AppText from '../../../components/ui/AppText';
 import IconCircle from '../../../components/ui/IconCircle';
 import StatusChip from '../../../components/ui/StatusChip';
-import { AVATAR_SIZES, COLORS, ICON_SIZES, SPACING } from '../../../constants/theme';
+import {
+  AVATAR_SIZES,
+  COLORS,
+  ICON_SIZES,
+  SPACING,
+} from '../../../constants/theme';
 import { InvoicesInvoiceIcon } from '../../../assets/icons';
 
 const STATUS_CHIPS = {
@@ -11,12 +16,6 @@ const STATUS_CHIPS = {
   paid: { label: 'Paid', tone: 'green' },
 };
 
-/**
- * Invoice list row: icon, number, period · trips, amount and status.
- *
- * @param {object}   invoice - { id, period, trips, amount, status }
- * @param {Function} onPress
- */
 const InvoiceRow = ({ invoice, onPress }) => {
   const chip = STATUS_CHIPS[invoice.status];
   return (

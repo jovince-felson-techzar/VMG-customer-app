@@ -12,15 +12,6 @@ import {
 
 const logo = require('../../../assets/images/logo.png');
 
-/**
- * White header card: company logo tile (or initials avatar), name and a
- * caption line, plus optional extra content (e.g. a status chip).
- *
- * @param {string}    title
- * @param {string}    subtitle
- * @param {string}    initials - show an initials avatar instead of the logo
- * @param {ReactNode} children - extra content under the subtitle
- */
 const ProfileHeaderCard = ({ title, subtitle, initials, children }) => (
   <View style={styles.card}>
     {initials ? (

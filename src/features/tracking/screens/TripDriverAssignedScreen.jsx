@@ -8,13 +8,21 @@ import Timeline from '../../../components/ui/Timeline';
 import TripHeader from '../components/TripHeader';
 import TripLoadState from '../components/TripLoadState';
 import { useTrip } from '../hooks';
-import { formatPrice, getTripStatus, toTimeline } from '../../orders/tripStatus';
+import {
+  formatPrice,
+  getTripStatus,
+  toTimeline,
+} from '../../orders/tripStatus';
 import { VMG_CONTACT } from '../../support/mockData';
 import { orEmpty } from '../../../utils/format';
-import { COLORS, CONTROL_SIZES, RADIUS, SPACING } from '../../../constants/theme';
+import {
+  COLORS,
+  CONTROL_SIZES,
+  RADIUS,
+  SPACING,
+} from '../../../constants/theme';
 import { TripStepCheckIcon } from '../../../assets/icons';
 
-// CONFIRMED = price set, driver not assigned yet; ASSIGNED = waiting for the driver to accept.
 const HEADERS = {
   CONFIRMED: {
     title: 'Assigning your driver',
@@ -28,15 +36,15 @@ const HEADERS = {
   },
 };
 
-/**
- * Trip – price confirmed / driver assigned, waiting for the driver to confirm.
- * Params: `bookingId`, `tripId` (booking code).
- */
 const TripDriverAssignedScreen = ({ navigation, route }) => {
   const { bookingId } = route.params ?? {};
   const { trip, error, reload } = useTrip(bookingId);
 
-  const navBar = { title: 'Trip details', backLabel: 'Trips', onBack: navigation.goBack };
+  const navBar = {
+    title: 'Trip details',
+    backLabel: 'Trips',
+    onBack: navigation.goBack,
+  };
   if (!trip) {
     return (
       <ScreenLayout navBar={navBar} contentStyle={styles.content}>
@@ -56,7 +64,9 @@ const TripDriverAssignedScreen = ({ navigation, route }) => {
         <Button
           variant="secondary"
           title="Contact planner"
-          onPress={() => Linking.openURL(`tel:${VMG_CONTACT.phone.replace(/[^\d+]/g, '')}`)}
+          onPress={() =>
+            Linking.openURL(`tel:${VMG_CONTACT.phone.replace(/[^\d+]/g, '')}`)
+          }
         />
       }
     >
@@ -74,13 +84,17 @@ const TripDriverAssignedScreen = ({ navigation, route }) => {
               Confirmed trip price
             </AppText>
             <AppText variant="title1" color={COLORS.primary}>
-              {orEmpty(formatPrice(trip.pricing?.price, trip.pricing?.currency))}
+              {orEmpty(
+                formatPrice(trip.pricing?.price, trip.pricing?.currency),
+              )}
             </AppText>
           </View>
           <StatusChip label="Confirmed" tone="green" />
         </View>
         <AppText variant="footnote" color={COLORS.primary}>
-          {trip.tripTypeLabel ? `${trip.tripTypeLabel} · ${trip.billing.label}` : trip.billing.label}
+          {trip.tripTypeLabel
+            ? `${trip.tripTypeLabel} · ${trip.billing.label}`
+            : trip.billing.label}
         </AppText>
       </View>
 

@@ -4,7 +4,6 @@ import { POD_CONTACT_SECTIONS } from '../../registrationFields';
 import { CUSTOMER_TYPES } from '../../registrationPayload';
 import { useRegistrationSubmit } from '../../hooks';
 
-/** Company 6 / 6 – POD (proof of delivery) contact. Submits the registration. */
 const CompanyPodContactScreen = () => {
   const [submit, submitting] = useRegistrationSubmit(CUSTOMER_TYPES.COMPANY);
 

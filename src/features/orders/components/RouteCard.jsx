@@ -16,11 +16,12 @@ import { BookingAddSmallIcon, BookingMoreIcon } from '../../../assets/icons';
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-/** "2 pickups · 1 drop-off" */
 export const routeSummary = route =>
-  `${plural(route.pickups.length, 'pickup')} · ${plural(route.dropoffs.length, 'drop-off')}`;
+  `${plural(route.pickups.length, 'pickup')} · ${plural(
+    route.dropoffs.length,
+    'drop-off',
+  )}`;
 
-/** "+ Add pickup point" link row. */
 const AddStopRow = memo(({ label, onPress }) => (
   <Pressable
     onPress={onPress}
@@ -37,29 +38,15 @@ const AddStopRow = memo(({ label, onPress }) => (
 ));
 
 const GroupLabel = ({ title }) => (
-  <AppText variant="caption2SemiBold" color={COLORS.textTertiary} style={styles.groupLabel}>
+  <AppText
+    variant="caption2SemiBold"
+    color={COLORS.textTertiary}
+    style={styles.groupLabel}
+  >
     {title}
   </AppText>
 );
 
-/**
- * One route of a booking: "Route N" badge, summary and its stops.
- *
- * Edit mode (New booking) – grouped pickups / drop-offs, add / remove
- * stops, "…" menu. Read mode (Review) – plain stop list with an "Edit" link.
- *
- * @param {number}   index        - 0-based route number
- * @param {object}   route        - { id, pickups: [place], dropoffs: [place] } (place: see bookingStore.js)
- * @param {boolean}  editable
- * @param {boolean}  reordering   - show reorder handles (Edit route stops)
- * @param {Function} onMore       - "…" pressed (edit mode)
- * @param {Function} onEdit       - "Edit" pressed (read mode)
- * @param {Function} onStopPress  - ({ kind, stopId }) change a stop's address
- * @param {Function} onAddStop    - (kind) add a stop
- * @param {Function} onRemoveStop - ({ kind, stopId })
- * @param {Function} onReorderStop- ({ kind, stopId })
- * @param {number}   maxStops     - max pickups / drop-offs per route; "Add …" hides at the limit
- */
 const RouteCard = ({
   index,
   route,
@@ -83,8 +70,14 @@ const RouteCard = ({
           type={kind === 'dropoffs' ? 'dropoff' : 'pickup'}
           number={stopIndex + 1}
           address={stopText(stop)}
-          onPress={editable ? () => onStopPress({ kind, stopId: stop.id }) : undefined}
-          onRemove={canRemove ? () => onRemoveStop({ kind, stopId: stop.id }) : undefined}
+          onPress={
+            editable ? () => onStopPress({ kind, stopId: stop.id }) : undefined
+          }
+          onRemove={
+            canRemove
+              ? () => onRemoveStop({ kind, stopId: stop.id })
+              : undefined
+          }
           onReorder={
             reordering && route[kind].length > 1
               ? () => onReorderStop({ kind, stopId: stop.id })
@@ -96,13 +89,22 @@ const RouteCard = ({
 
   return (
     <View style={[styles.card, editable ? styles.cardEdit : styles.cardRead]}>
-      <View style={[styles.header, editable ? styles.headerEdit : styles.headerRead]}>
+      <View
+        style={[
+          styles.header,
+          editable ? styles.headerEdit : styles.headerRead,
+        ]}
+      >
         <View style={styles.badge}>
           <AppText variant="caption2SemiBold" color={COLORS.white}>
             {`Route ${index + 1}`}
           </AppText>
         </View>
-        <AppText variant="footnote" color={COLORS.textSecondary} style={styles.summary}>
+        <AppText
+          variant="footnote"
+          color={COLORS.textSecondary}
+          style={styles.summary}
+        >
           {routeSummary(route)}
         </AppText>
         {editable ? (
@@ -116,7 +118,11 @@ const RouteCard = ({
             <IconBox Icon={BookingMoreIcon} size={ICON_SIZES.sm} />
           </Pressable>
         ) : (
-          <Pressable onPress={onEdit} hitSlop={SPACING.md} accessibilityRole="button">
+          <Pressable
+            onPress={onEdit}
+            hitSlop={SPACING.md}
+            accessibilityRole="button"
+          >
             <AppText variant="subheadlineSemiBold" color={COLORS.primary}>
               Edit
             </AppText>
@@ -129,13 +135,19 @@ const RouteCard = ({
           <GroupLabel title="PICKUP POINTS" />
           {renderStops('pickups')}
           {canAdd('pickups') ? (
-            <AddStopRow label="Add pickup point" onPress={() => onAddStop('pickups')} />
+            <AddStopRow
+              label="Add pickup point"
+              onPress={() => onAddStop('pickups')}
+            />
           ) : null}
           <View style={styles.divider} />
           <GroupLabel title="DROP-OFF POINTS" />
           {renderStops('dropoffs')}
           {canAdd('dropoffs') ? (
-            <AddStopRow label="Add drop-off point" onPress={() => onAddStop('dropoffs')} />
+            <AddStopRow
+              label="Add drop-off point"
+              onPress={() => onAddStop('dropoffs')}
+            />
           ) : null}
         </>
       ) : (

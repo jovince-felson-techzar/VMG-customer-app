@@ -5,15 +5,15 @@ import IconBox from '../../../components/ui/IconBox';
 import IconCircle from '../../../components/ui/IconCircle';
 import StatusChip from '../../../components/ui/StatusChip';
 import { getIssueType, TICKET_STATUS } from '../mockData';
-import { AVATAR_SIZES, COLORS, ICON_SIZES, SPACING, TONE_TINTS } from '../../../constants/theme';
+import {
+  AVATAR_SIZES,
+  COLORS,
+  ICON_SIZES,
+  SPACING,
+  TONE_TINTS,
+} from '../../../constants/theme';
 import { TripChevronIcon } from '../../../assets/icons';
 
-/**
- * Ticket in the "My tickets" list: issue icon, title, summary, status.
- *
- * @param {object}   ticket - { id, type, status, summary }
- * @param {Function} onPress
- */
 const TicketRow = ({ ticket, onPress }) => {
   const issue = getIssueType(ticket.type);
   const status = TICKET_STATUS[ticket.status];

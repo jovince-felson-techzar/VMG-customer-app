@@ -1,16 +1,14 @@
 import React, { memo, useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
-import { ANIMATION, COLORS, CONTROL_SIZES, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
+import {
+  ANIMATION,
+  COLORS,
+  CONTROL_SIZES,
+  RADIUS,
+  SHADOWS,
+  SPACING,
+} from '../../constants/theme';
 
-/**
- * iOS-style switch (Figma "Switch"). Looks the same on Android and iOS.
- * The "on" colour fades in as a layer, so the whole animation runs on
- * the native thread (no JS work per frame).
- *
- * @param {boolean}  value
- * @param {Function} onValueChange - called with the new value
- * @param {string}   onColor       - track colour when on
- */
 const Toggle = ({
   value = false,
   onValueChange,
@@ -50,7 +48,12 @@ const Toggle = ({
       accessibilityState={{ checked: value, disabled: !!disabled }}
     >
       <View style={styles.track}>
-        <Animated.View style={[styles.trackOn, { opacity: progress, backgroundColor: onColor }]} />
+        <Animated.View
+          style={[
+            styles.trackOn,
+            { opacity: progress, backgroundColor: onColor },
+          ]}
+        />
         <Animated.View style={[styles.knob, knobStyle]} />
       </View>
     </Pressable>

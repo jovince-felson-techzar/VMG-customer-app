@@ -1,18 +1,34 @@
 import React, { memo, useCallback, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import ScreenLayout from '../../../components/layout/ScreenLayout';
 import AppText from '../../../components/ui/AppText';
 import Button from '../../../components/ui/Button';
 import FieldRow from '../../../components/ui/FieldRow';
 import GroupedList from '../../../components/ui/GroupedList';
-import { BORDER_WIDTH, COLORS, RADIUS, SHADOWS, SIZES, SPACING } from '../../../constants/theme';
-import { LoginEyeIcon, LoginLockIcon, LoginMailIcon } from '../../../assets/icons';
+import {
+  BORDER_WIDTH,
+  COLORS,
+  RADIUS,
+  SHADOWS,
+  SIZES,
+  SPACING,
+} from '../../../constants/theme';
+import {
+  LoginEyeIcon,
+  LoginLockIcon,
+  LoginMailIcon,
+} from '../../../assets/icons';
 import { useSignIn } from '../hooks';
 import BackgroundGlow from '../../../assets/images/login-glow.svg';
 
 const logoCard = require('../../../assets/images/logo-card.png');
 
-/** Decorative background glow – memoised so typing never re-draws the SVG. */
 const LoginGlow = memo(() => {
   const { width: screenWidth } = useWindowDimensions();
   return (
@@ -32,13 +48,21 @@ const LoginScreen = ({ navigation }) => {
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
 
-  const togglePasswordVisible = useCallback(() => setPasswordVisible(v => !v), []);
+  const togglePasswordVisible = useCallback(
+    () => setPasswordVisible(v => !v),
+    [],
+  );
   const focusPassword = useCallback(() => passwordRef.current?.focus(), []);
 
-  // POST /auth/login → main app (approved) or pending-approval home.
   const [signIn, signingIn] = useSignIn();
-  const handleSignIn = useCallback(() => signIn(email, password), [signIn, email, password]);
-  const createAccount = useCallback(() => navigation.navigate('CustomerType'), [navigation]);
+  const handleSignIn = useCallback(
+    () => signIn(email, password),
+    [signIn, email, password],
+  );
+  const createAccount = useCallback(
+    () => navigation.navigate('CustomerType'),
+    [navigation],
+  );
 
   return (
     <ScreenLayout
@@ -46,7 +70,11 @@ const LoginScreen = ({ navigation }) => {
       footerGap={SPACING.xs}
       background={<LoginGlow />}
       footer={
-        <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.footerText}>
+        <AppText
+          variant="subheadline"
+          color={COLORS.textSecondary}
+          style={styles.footerText}
+        >
           {'New to VMG Transport? '}
           <AppText
             variant="subheadlineSemiBold"
@@ -60,20 +88,26 @@ const LoginScreen = ({ navigation }) => {
         </AppText>
       }
     >
-      {/* Header */}
       <View style={styles.header}>
         <View style={styles.logoCard}>
           <Image source={logoCard} style={styles.logo} resizeMode="contain" />
         </View>
-        <AppText variant="largeTitle" style={styles.title} accessibilityRole="header">
+        <AppText
+          variant="largeTitle"
+          style={styles.title}
+          accessibilityRole="header"
+        >
           Welcome back
         </AppText>
-        <AppText variant="body" color={COLORS.textSecondary} style={styles.subtitle}>
+        <AppText
+          variant="body"
+          color={COLORS.textSecondary}
+          style={styles.subtitle}
+        >
           Sign in to manage bookings and track your shipments in real time.
         </AppText>
       </View>
 
-      {/* Form */}
       <View style={styles.form}>
         <GroupedList separatorInset={SIZES.fieldSeparatorInset}>
           <FieldRow
@@ -110,7 +144,7 @@ const LoginScreen = ({ navigation }) => {
         </GroupedList>
 
         <View style={styles.forgotRow}>
-          <Pressable hitSlop={SPACING.md}accessibilityRole="button">
+          <Pressable hitSlop={SPACING.md} accessibilityRole="button">
             <AppText variant="subheadlineMedium" color={COLORS.primary}>
               Forgot password?
             </AppText>
@@ -118,7 +152,6 @@ const LoginScreen = ({ navigation }) => {
         </View>
       </View>
 
-      {/* Actions */}
       <Button
         variant="primary"
         title={signingIn ? 'Signing in…' : 'Sign In'}

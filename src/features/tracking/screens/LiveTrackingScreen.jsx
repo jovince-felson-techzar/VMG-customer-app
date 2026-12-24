@@ -1,5 +1,11 @@
 import React from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import NavBar from '../../../components/layout/NavBar';
 import AppText from '../../../components/ui/AppText';
@@ -29,23 +35,18 @@ import {
 import { TripAlertIcon } from '../../../assets/icons';
 import MapRoute from '../../../assets/images/map-route.svg';
 
-/*
- * The backend has no GPS / ETA / photos yet: the map stays the route
- * illustration (pickup + drop-off markers, no truck position), and the
- * "Pickup verified" photo row is hidden until that data exists.
- */
 const MAP_MARKERS = {
   pickup: { left: '17.8%', top: '14.1%' },
   dropoff: { left: '62.3%', top: '43.4%' },
 };
 const STAGES = ['Confirmed', 'Picked up', 'In transit', 'Delivered'];
-// Stage the trip is at (0-based) for each status that can show this screen.
-const STAGE_BY_STATUS = { ACCEPTED: 1, IN_TRANSIT: 2, DELIVERED: 3, COMPLETED: 4 };
+const STAGE_BY_STATUS = {
+  ACCEPTED: 1,
+  IN_TRANSIT: 2,
+  DELIVERED: 3,
+  COMPLETED: 4,
+};
 
-/**
- * Trip – live tracking (map + bottom sheet).
- * Params: `bookingId`, `tripId` (booking code).
- */
 const LiveTrackingScreen = ({ navigation, route }) => {
   const { bookingId } = route.params ?? {};
   const insets = useSafeAreaInsets();
@@ -58,22 +59,38 @@ const LiveTrackingScreen = ({ navigation, route }) => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor="transparent"
+        translucent
+      />
 
-      {/* Route illustration with pickup / drop-off markers (no GPS position yet) */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <MapRoute width="100%" height="100%" preserveAspectRatio="none" />
-        <View style={[styles.marker, styles.pickupMarker, MAP_MARKERS.pickup]} />
-        <View style={[styles.marker, styles.dropoffMarker, MAP_MARKERS.dropoff]} />
+        <View
+          style={[styles.marker, styles.pickupMarker, MAP_MARKERS.pickup]}
+        />
+        <View
+          style={[styles.marker, styles.dropoffMarker, MAP_MARKERS.dropoff]}
+        />
       </View>
 
       <View style={{ paddingTop: insets.top }}>
-        <NavBar title="Live tracking" backLabel="Trip" onBack={navigation.goBack} />
+        <NavBar
+          title="Live tracking"
+          backLabel="Trip"
+          onBack={navigation.goBack}
+        />
       </View>
 
       <View style={styles.flex} />
 
-      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, SIZES.minBottomInset) }]}>
+      <View
+        style={[
+          styles.sheet,
+          { paddingBottom: Math.max(insets.bottom, SIZES.minBottomInset) },
+        ]}
+      >
         <ScrollView
           bounces={false}
           showsVerticalScrollIndicator={false}
@@ -86,10 +103,14 @@ const LiveTrackingScreen = ({ navigation, route }) => {
               <View style={styles.titleRow}>
                 <View style={styles.flex}>
                   <AppText variant="title3" accessibilityRole="header">
-                    {trip.status === 'IN_TRANSIT' ? `On the way to ${destination}` : trip.statusLabel}
+                    {trip.status === 'IN_TRANSIT'
+                      ? `On the way to ${destination}`
+                      : trip.statusLabel}
                   </AppText>
                   <AppText variant="subheadline" color={COLORS.textSecondary}>
-                    {startedAt ? `Trip started ${startedAt}` : `${trip.bookingCode} · to ${destination}`}
+                    {startedAt
+                      ? `Trip started ${startedAt}`
+                      : `${trip.bookingCode} · to ${destination}`}
                   </AppText>
                 </View>
                 <StatusChip label={status.label} tone={status.tone} />
@@ -102,7 +123,11 @@ const LiveTrackingScreen = ({ navigation, route }) => {
                     <AppText
                       key={stage}
                       variant="caption2"
-                      color={index === currentStage ? COLORS.primary : COLORS.textTertiary}
+                      color={
+                        index === currentStage
+                          ? COLORS.primary
+                          : COLORS.textTertiary
+                      }
                     >
                       {stage}
                     </AppText>
@@ -117,7 +142,9 @@ const LiveTrackingScreen = ({ navigation, route }) => {
           )}
 
           <Pressable
-            onPress={() => navigation.navigate('RaiseTicket', { tripId: trip?.bookingCode })}
+            onPress={() =>
+              navigation.navigate('RaiseTicket', { tripId: trip?.bookingCode })
+            }
             accessibilityRole="button"
             style={({ pressed }) => [styles.report, pressed && styles.pressed]}
           >

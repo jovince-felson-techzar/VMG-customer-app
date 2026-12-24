@@ -11,20 +11,11 @@ import {
   RADIUS,
   SPACING,
 } from '../../../constants/theme';
-import { RegisterCheckIcon, RegisterCheckSelectedIcon } from '../../../assets/icons';
+import {
+  RegisterCheckIcon,
+  RegisterCheckSelectedIcon,
+} from '../../../assets/icons';
 
-/**
- * Selectable customer-type card (Company / Individual) with a radio
- * indicator and a list of what the registration includes.
- *
- * @param {string}    title
- * @param {string}    description
- * @param {string[]}  features
- * @param {Component} Icon / SelectedIcon - avatar glyphs (grey / white)
- * @param {string}    value    - passed to onSelect
- * @param {boolean}   selected
- * @param {Function}  onSelect - called with `value`
- */
 const CustomerTypeCard = ({
   title,
   description,
@@ -43,24 +34,47 @@ const CustomerTypeCard = ({
     style={[styles.card, selected ? styles.cardSelected : styles.cardDefault]}
   >
     <View style={styles.header}>
-      <View style={[styles.avatar, selected ? styles.avatarSelected : styles.avatarDefault]}>
-        <IconBox Icon={selected ? SelectedIcon : Icon} size={ICON_SIZES.default} />
+      <View
+        style={[
+          styles.avatar,
+          selected ? styles.avatarSelected : styles.avatarDefault,
+        ]}
+      >
+        <IconBox
+          Icon={selected ? SelectedIcon : Icon}
+          size={ICON_SIZES.default}
+        />
       </View>
       <View style={styles.texts}>
-        <AppText variant="headline" color={selected ? COLORS.primary : COLORS.textPrimary}>
+        <AppText
+          variant="headline"
+          color={selected ? COLORS.primary : COLORS.textPrimary}
+        >
           {title}
         </AppText>
         <AppText variant="footnote" color={COLORS.textSecondary}>
           {description}
         </AppText>
       </View>
-      <View style={[styles.radio, selected ? styles.radioSelected : styles.radioDefault]} />
+      <View
+        style={[
+          styles.radio,
+          selected ? styles.radioSelected : styles.radioDefault,
+        ]}
+      />
     </View>
 
     {features.map(feature => (
       <View key={feature} style={styles.feature}>
-        <IconBox Icon={selected ? RegisterCheckSelectedIcon : RegisterCheckIcon} size={ICON_SIZES.xs} />
-        <AppText variant="footnote" color={COLORS.textBody} style={styles.featureText}>
+        <IconBox
+          Icon={selected ? RegisterCheckSelectedIcon : RegisterCheckIcon}
+          size={ICON_SIZES.xs}
+        />
+        <AppText
+          variant="footnote"
+          color={COLORS.textBody}
+          style={styles.featureText}
+        >
           {feature}
         </AppText>
       </View>
@@ -73,7 +87,6 @@ const styles = StyleSheet.create({
     gap: SPACING.lg,
     borderRadius: RADIUS.xxl,
   },
-  // Figma strokes are drawn inside – keep the content 16 dp from the outer edge
   cardSelected: {
     backgroundColor: COLORS.primaryTint,
     borderColor: COLORS.primary,
@@ -126,7 +139,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
-    paddingLeft: AVATAR_SIZES.md + SPACING.xl, // align with the title
+    paddingLeft: AVATAR_SIZES.md + SPACING.xl,
   },
   featureText: {
     flex: 1,

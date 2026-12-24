@@ -8,20 +8,32 @@ import InfoRow from '../../../components/ui/InfoRow';
 import SuccessBadge from '../../../components/ui/SuccessBadge';
 import AmountCard from '../components/AmountCard';
 import { getInvoice } from '../mockData';
-import { AVATAR_SIZES, COLORS, ICON_SIZES, RADIUS, SPACING } from '../../../constants/theme';
+import {
+  AVATAR_SIZES,
+  COLORS,
+  ICON_SIZES,
+  RADIUS,
+  SPACING,
+} from '../../../constants/theme';
 import { InvoicesPaidCheckIcon } from '../../../assets/icons';
 
-/** Invoice – paid (payment receipt). */
 const PaymentReceivedScreen = ({ navigation, route }) => {
   const invoice = getInvoice(route.params?.invoiceId);
 
   const share = useCallback(
-    () => Share.share({ message: `${invoice.id} · paid ${invoice.amount} on ${invoice.paidOn}` }),
+    () =>
+      Share.share({
+        message: `${invoice.id} · paid ${invoice.amount} on ${invoice.paidOn}`,
+      }),
     [invoice],
   );
   // Dummy until the file API is connected.
   const download = useCallback(
-    () => Alert.alert('Download receipt', `Receipt for ${invoice.id} will be saved to your device.`),
+    () =>
+      Alert.alert(
+        'Download receipt',
+        `Receipt for ${invoice.id} will be saved to your device.`,
+      ),
     [invoice],
   );
 
@@ -48,13 +60,21 @@ const PaymentReceivedScreen = ({ navigation, route }) => {
       footer={<Button title="Download receipt" onPress={download} />}
     >
       <AmountCard>
-        <SuccessBadge size={AVATAR_SIZES.xl} iconSize={ICON_SIZES.badge} Icon={InvoicesPaidCheckIcon} />
+        <SuccessBadge
+          size={AVATAR_SIZES.xl}
+          iconSize={ICON_SIZES.badge}
+          Icon={InvoicesPaidCheckIcon}
+        />
         <View style={styles.spacer} />
         <AppText variant="title2">Payment received</AppText>
         <AppText variant="title1" color={COLORS.successText}>
           {invoice.amount}
         </AppText>
-        <AppText variant="footnote" color={COLORS.textSecondary} style={styles.center}>
+        <AppText
+          variant="footnote"
+          color={COLORS.textSecondary}
+          style={styles.center}
+        >
           {`VMG Finance confirmed your payment on ${invoice.paidOn}. Thank you.`}
         </AppText>
       </AmountCard>

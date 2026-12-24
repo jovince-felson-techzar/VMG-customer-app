@@ -14,18 +14,13 @@ const PRESET_SIZES = {
   large: moderateScale(SIZES.loader.large),
 };
 
-/**
- * Common reusable loader – the app logo with a soft "breathing" pulse.
- * The animation runs on the native UI thread, so it stays smooth on
- * Android and iOS even while JavaScript is busy.
- *
- * @param {'small'|'large'|number} size       - preset or logo width in dp
- * @param {string}                 message    - optional text under the logo
- * @param {boolean}                fullScreen - fill the screen and centre the loader
- * @param {Function}               onLoad     - called once the logo image is displayed
- * @param {object}                 style      - extra container styles
- */
-const Loader = ({ size = 'large', message, fullScreen = false, onLoad, style }) => {
+const Loader = ({
+  size = 'large',
+  message,
+  fullScreen = false,
+  onLoad,
+  style,
+}) => {
   const pulse = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -82,7 +77,11 @@ const Loader = ({ size = 'large', message, fullScreen = false, onLoad, style }) 
         style={[{ width, aspectRatio: LOGO_W / LOGO_H }, animatedStyle]}
       />
       {message ? (
-        <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.message}>
+        <AppText
+          variant="subheadline"
+          color={COLORS.textSecondary}
+          style={styles.message}
+        >
           {message}
         </AppText>
       ) : null}

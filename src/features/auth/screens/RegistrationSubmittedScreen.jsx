@@ -17,16 +17,27 @@ const STATUS_LABELS = {
   INACTIVE: 'Inactive',
 };
 
-/** Summary rows from the registered customer (POST /customers/register response). */
-const buildSummary = customer => [
-  { label: customer?.type === 'INDIVIDUAL' ? 'Name' : 'Business', value: customer?.displayName },
-  { label: 'Billing cycle', value: toOptionLabel('billingCycles', customer?.billing?.billingCycle) },
-  { label: 'Status', value: STATUS_LABELS[customer?.status] ?? customer?.status },
-].filter(row => row.value);
+const buildSummary = customer =>
+  [
+    {
+      label: customer?.type === 'INDIVIDUAL' ? 'Name' : 'Business',
+      value: customer?.displayName,
+    },
+    {
+      label: 'Billing cycle',
+      value: toOptionLabel('billingCycles', customer?.billing?.billingCycle),
+    },
+    {
+      label: 'Status',
+      value: STATUS_LABELS[customer?.status] ?? customer?.status,
+    },
+  ].filter(row => row.value);
 
-/** Register – Submitted confirmation. */
 const RegistrationSubmittedScreen = ({ navigation, route }) => {
-  const summary = useMemo(() => buildSummary(route.params?.customer), [route.params?.customer]);
+  const summary = useMemo(
+    () => buildSummary(route.params?.customer),
+    [route.params?.customer],
+  );
 
   // Registration is finished – free the form data.
   useEffect(() => {

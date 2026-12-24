@@ -29,15 +29,12 @@ import { HomeBellIcon } from '../../../assets/icons';
 // No notifications API yet, so no unread dot is shown.
 const HAS_UNREAD_NOTIFICATIONS = false;
 
-/** Home – approved account (tab). Name and data of the signed-in customer. */
 const HomeScreen = ({ navigation }) => {
   const switchTab = useSwitchTab();
   const openTrip = useOpenTrip();
   const customer = useCustomer();
-  useCustomerProfile(); // load the full profile now (booking needs the customer's address)
+  useCustomerProfile();
 
-  // Stats + active trip from GET /bookings/me/home ("—" until loaded).
-  // unpaidInvoices is always 0 in the backend until the invoices module exists.
   const { home, error } = useCustomerHome();
   const activeTrip = home?.activeTrip ? toTripCard(home.activeTrip) : null;
   const stats = [
@@ -47,13 +44,16 @@ const HomeScreen = ({ navigation }) => {
   ];
 
   return (
-    <ScreenLayout inTabs backgroundColor={COLORS.background} contentStyle={styles.content}>
+    <ScreenLayout
+      inTabs
+      backgroundColor={COLORS.background}
+      contentStyle={styles.content}
+    >
       <View style={styles.header}>
         <View style={styles.greeting}>
           <AppText variant="subheadline" color={COLORS.textSecondary}>
             {greeting()}
           </AppText>
-          {/* Long names: max 2 lines, shrink a little, then "…" (full name read by screen readers). */}
           <AppText
             variant="largeTitle"
             accessibilityRole="header"
@@ -69,7 +69,9 @@ const HomeScreen = ({ navigation }) => {
         <Pressable
           onPress={() => navigation.navigate('Notifications')}
           accessibilityRole="button"
-          accessibilityLabel={HAS_UNREAD_NOTIFICATIONS ? 'Notifications, unread' : 'Notifications'}
+          accessibilityLabel={
+            HAS_UNREAD_NOTIFICATIONS ? 'Notifications, unread' : 'Notifications'
+          }
           style={({ pressed }) => pressed && styles.pressed}
         >
           <IconCircle
@@ -91,15 +93,27 @@ const HomeScreen = ({ navigation }) => {
         ))}
       </View>
 
-      <SectionTitle title="Active trip" actionLabel="See all" onAction={() => switchTab('trips')} />
+      <SectionTitle
+        title="Active trip"
+        actionLabel="See all"
+        onAction={() => switchTab('trips')}
+      />
       {activeTrip ? (
         <TripCard trip={activeTrip} onPress={() => openTrip(activeTrip)} />
       ) : home ? (
-        <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.empty}>
+        <AppText
+          variant="subheadline"
+          color={COLORS.textSecondary}
+          style={styles.empty}
+        >
           No active trip. Book a trip to get started.
         </AppText>
       ) : error ? (
-        <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.empty}>
+        <AppText
+          variant="subheadline"
+          color={COLORS.textSecondary}
+          style={styles.empty}
+        >
           {error.response
             ? 'Your trips could not be loaded.'
             : "Can't reach the server. Check your internet connection."}
@@ -116,13 +130,13 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start', // bell stays at the top, next to the greeting, for any name length
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: SPACING.lg, // name text never runs under the bell
+    gap: SPACING.lg,
   },
   greeting: {
     flex: 1,
-    minWidth: 0, // let the name shrink / wrap instead of pushing the bell off screen
+    minWidth: 0,
     gap: SPACING.xxs,
   },
   pressed: {

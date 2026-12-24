@@ -12,11 +12,6 @@ import {
 } from '../../../constants/theme';
 import { HomeLockIcon } from '../../../assets/icons';
 
-/**
- * List of features that unlock after approval (greyed out, with a lock).
- *
- * @param {Array} items - [{ label, Icon }]
- */
 const LockedFeatureList = ({ items }) => (
   <View style={styles.list}>
     {items.map((item, index) => (
@@ -29,7 +24,11 @@ const LockedFeatureList = ({ items }) => (
         <View style={styles.tile}>
           <IconBox Icon={item.Icon} size={ICON_SIZES.md} />
         </View>
-        <AppText variant="body" color={COLORS.textTertiary} style={styles.label}>
+        <AppText
+          variant="body"
+          color={COLORS.textTertiary}
+          style={styles.label}
+        >
           {item.label}
         </AppText>
         <IconBox Icon={HomeLockIcon} size={ICON_SIZES.lg} />

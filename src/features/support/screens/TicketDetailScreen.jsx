@@ -8,10 +8,14 @@ import StatusChip from '../../../components/ui/StatusChip';
 import Timeline from '../../../components/ui/Timeline';
 import PersonCard from '../../tracking/components/PersonCard';
 import { getIssueType, getTicket, TICKET_STATUS } from '../mockData';
-import { COLORS, CONTROL_SIZES, RADIUS, SPACING } from '../../../constants/theme';
+import {
+  COLORS,
+  CONTROL_SIZES,
+  RADIUS,
+  SPACING,
+} from '../../../constants/theme';
 import { TripStepCheckIcon } from '../../../assets/icons';
 
-/** Support – ticket detail (missing goods, truck breakdown, …). */
 const TicketDetailScreen = ({ navigation, route }) => {
   const ticket = getTicket(route.params?.ticketId);
   const issue = getIssueType(ticket.type);
@@ -20,14 +24,20 @@ const TicketDetailScreen = ({ navigation, route }) => {
 
   return (
     <ScreenLayout
-      navBar={{ title: ticket.id, backLabel: 'Support', onBack: navigation.goBack }}
+      navBar={{
+        title: ticket.id,
+        backLabel: 'Support',
+        onBack: navigation.goBack,
+      }}
       contentStyle={styles.content}
       footer={
         isOpen ? (
           <Button
             variant="secondary"
             title="Reply to PIC"
-            onPress={() => Linking.openURL(`sms:${ticket.pic.phone.replace(/[^\d+]/g, '')}`)}
+            onPress={() =>
+              Linking.openURL(`sms:${ticket.pic.phone.replace(/[^\d+]/g, '')}`)
+            }
           />
         ) : null
       }

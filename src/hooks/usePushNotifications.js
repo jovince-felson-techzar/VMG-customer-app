@@ -15,23 +15,10 @@ import notifee, { AndroidImportance, EventType } from 'react-native-notify-kit';
 import { notificationService } from '../services';
 import { getTripStatus } from '../features/orders/tripStatus';
 
-/**
- * Push notifications (Firebase Cloud Messaging).
- *
- *   App closed / in background → Android shows the notification itself.
- *   App open                   → FCM does not show it, so it is shown with notify-kit.
- *   Tap                        → opens the trip's detail screen.
- *
- * The backend sends `data: { type: 'BOOKING_STATUS', bookingId, status }`.
- */
-
-// Must match ANDROID_CHANNEL_ID in VMG-BACKEND notification.service.js.
 const CHANNEL_ID = 'trip-updates';
 
-// Set while the main app is open; taps that arrive earlier wait in `pendingTap`.
 let openFromTap = null;
 let pendingTap = null;
-// The notification that started the app is handled once, not again after re-login.
 let initialHandled = false;
 
 const handleTap = data => {
@@ -63,11 +50,8 @@ const sendToken = token =>
     // Tried again on the next app start.
   });
 
-/** Call once in index.js, before the app is registered. */
 export const registerPushBackgroundHandlers = () => {
-  // Notification messages are shown by Android itself; nothing else to do in the background.
   setBackgroundMessageHandler(getMessaging(), async () => {});
-  // Tap on a notification shown while the app was open, after the app went to the background.
   notifee.onBackgroundEvent(async ({ type, detail }) => {
     if (type === EventType.PRESS) {
       handleTap(detail.notification?.data);
@@ -75,22 +59,15 @@ export const registerPushBackgroundHandlers = () => {
   });
 };
 
-/** Sign-out: stop pushes to this phone. Call while the auth token is still saved. */
 export const unregisterPushToken = async () => {
   try {
     const messaging = getMessaging();
     const token = await getToken(messaging);
     await notificationService.unregisterDevice(token);
     await deleteToken(messaging);
-  } catch {
-    // Signing out still works; the backend drops dead tokens by itself.
-  }
+  } catch {}
 };
 
-/**
- * Main app (signed-in customer): asks for permission, sends the FCM token to
- * the backend and handles incoming notifications and taps.
- */
 export const usePushNotifications = () => {
   const navigation = useNavigation();
 
@@ -98,7 +75,9 @@ export const usePushNotifications = () => {
     const messaging = getMessaging();
 
     openFromTap = data =>
-      navigation.navigate(getTripStatus(data.status).screen, { bookingId: Number(data.bookingId) });
+      navigation.navigate(getTripStatus(data.status).screen, {
+        bookingId: Number(data.bookingId),
+      });
     if (pendingTap) {
       openFromTap(pendingTap);
       pendingTap = null;
@@ -110,7 +89,6 @@ export const usePushNotifications = () => {
         name: 'Trip updates',
         importance: AndroidImportance.HIGH,
       });
-      // Android 13+ shows the "Allow notifications?" dialog (only the first time).
       await notifee.requestPermission();
       await sendToken(await getToken(messaging));
     };

@@ -1,16 +1,16 @@
 import React, { memo } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import IconBox from './IconBox';
-import { COLORS, ICON_SIZES, INPUT_TEXT, RADIUS, SIZES, SPACING } from '../../constants/theme';
+import {
+  COLORS,
+  ICON_SIZES,
+  INPUT_TEXT,
+  RADIUS,
+  SIZES,
+  SPACING,
+} from '../../constants/theme';
 import { SearchIcon } from '../../assets/icons';
 
-/**
- * iOS-style search field (Figma "Search Field").
- *
- * @param {string}   value
- * @param {Function} onChangeText
- * @param {string}   placeholder
- */
 const SearchField = ({ value, onChangeText, placeholder, style }) => (
   <View style={[styles.field, style]}>
     <IconBox Icon={SearchIcon} size={ICON_SIZES.lg} />

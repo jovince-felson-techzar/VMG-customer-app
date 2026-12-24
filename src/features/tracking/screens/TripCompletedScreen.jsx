@@ -8,22 +8,24 @@ import TripHeader from '../components/TripHeader';
 import TripLoadState from '../components/TripLoadState';
 import TripSummaryCard from '../components/TripSummaryCard';
 import { useTrip } from '../hooks';
-import { formatShortDateTime, getTripStatus, toTripSummary } from '../../orders/tripStatus';
+import {
+  formatShortDateTime,
+  getTripStatus,
+  toTripSummary,
+} from '../../orders/tripStatus';
 import { orEmpty } from '../../../utils/format';
 import { SIZES, SPACING } from '../../../constants/theme';
 import { TripLinkDriverIcon, TripLinkSupportIcon } from '../../../assets/icons';
 
-/**
- * Trip – completed (POD verified).
- * Pickup / drop photos, the POD file and the invoice link are not shown:
- * the backend has no photo, POD or invoice API yet.
- * Params: `bookingId`, `tripId` (booking code).
- */
 const TripCompletedScreen = ({ navigation, route }) => {
   const { bookingId } = route.params ?? {};
   const { trip, error, reload } = useTrip(bookingId);
 
-  const navBar = { title: 'Trip details', backLabel: 'Trips', onBack: navigation.goBack };
+  const navBar = {
+    title: 'Trip details',
+    backLabel: 'Trips',
+    onBack: navigation.goBack,
+  };
   if (!trip) {
     return (
       <ScreenLayout navBar={navBar} contentStyle={styles.content}>
@@ -40,7 +42,12 @@ const TripCompletedScreen = ({ navigation, route }) => {
     <ScreenLayout
       navBar={navBar}
       contentStyle={styles.content}
-      footer={<Button title="Book again" onPress={() => navigation.navigate('NewBooking')} />}
+      footer={
+        <Button
+          title="Book again"
+          onPress={() => navigation.navigate('NewBooking')}
+        />
+      }
     >
       <TripHeader
         tripId={trip.bookingCode}
@@ -66,7 +73,9 @@ const TripCompletedScreen = ({ navigation, route }) => {
           Icon={TripLinkSupportIcon}
           title="Need help with this trip?"
           subtitle="Raise a ticket"
-          onPress={() => navigation.navigate('RaiseTicket', { tripId: trip.bookingCode })}
+          onPress={() =>
+            navigation.navigate('RaiseTicket', { tripId: trip.bookingCode })
+          }
         />
       </GroupedList>
     </ScreenLayout>

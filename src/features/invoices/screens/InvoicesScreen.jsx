@@ -22,37 +22,54 @@ import {
 } from '../../../constants/theme';
 import { InvoicesSearchIcon } from '../../../assets/icons';
 
-/** Invoices tab – outstanding balance + invoice list. */
 const InvoicesScreen = ({ navigation }) => {
   const [filter, setFilter] = useState(INVOICE_FILTERS[0]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const { profile } = useCustomerProfile();
 
-  // Outstanding balance of the signed-in customer's unpaid invoices + their billing terms.
   const unpaid = INVOICES.filter(invoice => invoice.status === 'unpaid');
-  const outstanding = `RM ${unpaid.reduce((sum, invoice) => sum + (invoice.total ?? 0), 0).toFixed(2)}`;
+  const outstanding = `RM ${unpaid
+    .reduce((sum, invoice) => sum + (invoice.total ?? 0), 0)
+    .toFixed(2)}`;
   const creditDays = Number(profile?.billing?.creditTermsDays) || 0;
   const billingNote = profile?.billing?.billingCycle
-    ? `${toOptionLabel('billingCycles', profile.billing.billingCycle)} billing, ${creditDays ? `${creditDays} days credit` : 'no credit'}`
+    ? `${toOptionLabel(
+        'billingCycles',
+        profile.billing.billingCycle,
+      )} billing, ${creditDays ? `${creditDays} days credit` : 'no credit'}`
     : null;
-  const outstandingNote = [unpaid.length ? `${unpaid.length} unpaid` : 'No unpaid invoices', billingNote]
+  const outstandingNote = [
+    unpaid.length ? `${unpaid.length} unpaid` : 'No unpaid invoices',
+    billingNote,
+  ]
     .filter(Boolean)
     .join(' · ');
 
   const invoices = useMemo(() => {
     const text = query.trim().toLowerCase();
-    return INVOICES.filter(invoice => filter === 'All' || invoice.status === filter.toLowerCase())
-      .filter(invoice => !text || `${invoice.id} ${invoice.period}`.toLowerCase().includes(text));
+    return INVOICES.filter(
+      invoice => filter === 'All' || invoice.status === filter.toLowerCase(),
+    ).filter(
+      invoice =>
+        !text || `${invoice.id} ${invoice.period}`.toLowerCase().includes(text),
+    );
   }, [filter, query]);
 
   const openInvoice = invoice =>
-    navigation.navigate(invoice.status === 'paid' ? 'PaymentReceived' : 'InvoiceDetail', {
-      invoiceId: invoice.id,
-    });
+    navigation.navigate(
+      invoice.status === 'paid' ? 'PaymentReceived' : 'InvoiceDetail',
+      {
+        invoiceId: invoice.id,
+      },
+    );
 
   return (
-    <ScreenLayout inTabs backgroundColor={COLORS.background} contentStyle={styles.content}>
+    <ScreenLayout
+      inTabs
+      backgroundColor={COLORS.background}
+      contentStyle={styles.content}
+    >
       <View style={styles.titleRow}>
         <AppText variant="largeTitle" accessibilityRole="header">
           Invoices
@@ -74,7 +91,11 @@ const InvoicesScreen = ({ navigation }) => {
       </View>
 
       {searchOpen ? (
-        <SearchField value={query} onChangeText={setQuery} placeholder="Search invoice number or month" />
+        <SearchField
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search invoice number or month"
+        />
       ) : null}
 
       <GradientCard style={styles.outstanding}>
@@ -89,7 +110,11 @@ const InvoicesScreen = ({ navigation }) => {
         </AppText>
       </GradientCard>
 
-      <SegmentedControl options={INVOICE_FILTERS} value={filter} onChange={setFilter} />
+      <SegmentedControl
+        options={INVOICE_FILTERS}
+        value={filter}
+        onChange={setFilter}
+      />
 
       {invoices.length ? (
         <GroupedList
@@ -98,12 +123,22 @@ const InvoicesScreen = ({ navigation }) => {
           style={styles.list}
         >
           {invoices.map(invoice => (
-            <InvoiceRow key={invoice.id} invoice={invoice} onPress={() => openInvoice(invoice)} />
+            <InvoiceRow
+              key={invoice.id}
+              invoice={invoice}
+              onPress={() => openInvoice(invoice)}
+            />
           ))}
         </GroupedList>
       ) : (
-        <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.empty}>
-          {INVOICES.length ? 'No invoices found' : 'No invoices yet. Invoices for your trips will appear here.'}
+        <AppText
+          variant="subheadline"
+          color={COLORS.textSecondary}
+          style={styles.empty}
+        >
+          {INVOICES.length
+            ? 'No invoices found'
+            : 'No invoices yet. Invoices for your trips will appear here.'}
         </AppText>
       )}
     </ScreenLayout>

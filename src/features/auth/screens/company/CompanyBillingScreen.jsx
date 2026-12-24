@@ -2,7 +2,6 @@ import React from 'react';
 import RegistrationStep from '../../components/RegistrationStep';
 import { COMPANY_BILLING_SECTIONS } from '../../registrationFields';
 
-/** Company 3 / 6 – Billing & tax. */
 const CompanyBillingScreen = ({ navigation }) => (
   <RegistrationStep
     step={3}

@@ -3,21 +3,23 @@ import { Pressable, StyleSheet } from 'react-native';
 import AppText from '../../../components/ui/AppText';
 import GradientCard from '../../../components/ui/GradientCard';
 import IconBox from '../../../components/ui/IconBox';
-import { COLORS, ICON_SIZES, OPACITY, RADIUS, SPACING } from '../../../constants/theme';
+import {
+  COLORS,
+  ICON_SIZES,
+  OPACITY,
+  RADIUS,
+  SPACING,
+} from '../../../constants/theme';
 import { HomeBookPlusIcon } from '../../../assets/icons';
 
-/**
- * "Need a truck?" call-to-action card on Home (Figma "Book CTA").
- *
- * @param {Function} onBook - "Book a trip" pressed
- */
 const BookTripCard = ({ onBook }) => (
   <GradientCard glow style={styles.card}>
     <AppText variant="title2" color={COLORS.white}>
       Need a truck?
     </AppText>
     <AppText variant="subheadline" color={COLORS.onPrimaryMuted}>
-      Book a trip in under a minute. Our planner confirms the price and assigns a driver.
+      Book a trip in under a minute. Our planner confirms the price and assigns
+      a driver.
     </AppText>
     <Pressable
       onPress={onBook}

@@ -17,7 +17,6 @@ const logo = require('../../../assets/images/logo.png');
 // keep the logo's original proportions
 const { width: LOGO_W, height: LOGO_H } = Image.resolveAssetSource(logo);
 
-
 const SplashScreen = ({ navigation }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [logoReady, setLogoReady] = useState(false);
@@ -25,7 +24,6 @@ const SplashScreen = ({ navigation }) => {
 
   const handleLogoLoaded = useCallback(() => setLogoReady(true), []);
 
-  // Subtle, smooth zoom-in / zoom-out loop (runs on the native thread).
   useEffect(() => {
     const ease = Easing.inOut(Easing.ease);
     const loop = Animated.loop(
@@ -48,26 +46,26 @@ const SplashScreen = ({ navigation }) => {
     return () => loop.stop();
   }, [zoom]);
 
-  // Start the timer only after the logo is on screen,
-  // so it is always visible for the full duration.
   useEffect(() => {
     if (!logoReady) {
       return undefined;
     }
 
     const timer = setTimeout(() => {
-      // Signed in before? Open that customer's home, else Login.
-      // (replace / reset, so the user cannot go back to the splash screen)
       restoreSession(navigation);
     }, SPLASH_DURATION);
 
     return () => clearTimeout(timer);
   }, [logoReady, navigation]);
 
-  const scale = zoom.interpolate({ inputRange: [0, 1], outputRange: [ANIMATION.splashScale.from, ANIMATION.splashScale.to] });
+  const scale = zoom.interpolate({
+    inputRange: [0, 1],
+    outputRange: [ANIMATION.splashScale.from, ANIMATION.splashScale.to],
+  });
 
-  // explicit width + height so the logo always fits inside the screen
-  const logoWidth = Math.round(Math.min(screenWidth, screenHeight) * SIZES.splashLogoWidthRatio);
+  const logoWidth = Math.round(
+    Math.min(screenWidth, screenHeight) * SIZES.splashLogoWidthRatio,
+  );
   const logoHeight = Math.round((logoWidth * LOGO_H) / LOGO_W);
 
   return (

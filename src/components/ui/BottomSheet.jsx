@@ -1,21 +1,30 @@
 import React, { memo, useCallback, useEffect, useRef } from 'react';
-import { Animated, Easing, Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  Animated,
+  Easing,
+  Modal,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ANIMATION, COLORS, CONTROL_SIZES, RADIUS, SIZES, SPACING } from '../../constants/theme';
+import {
+  ANIMATION,
+  COLORS,
+  CONTROL_SIZES,
+  RADIUS,
+  SIZES,
+  SPACING,
+} from '../../constants/theme';
 
-/**
- * Animated bottom sheet shown in a modal over a dimmed backdrop.
- * Rendered only while open; animations run on the native thread.
- * Used by SelectSheet, ActionSheet and other sheets.
- *
- * @param {boolean}            visible
- * @param {Function}           onClose     - called after the sheet has closed
- * @param {boolean}            grabber     - show the drag handle at the top
- * @param {ReactNode|Function} children    - content, or `close => content` to
- *                                           close the sheet with its animation
- * @param {object}             style       - sheet styles (background, radius, padding)
- */
-const BottomSheet = ({ visible, onClose, grabber = false, children, style }) => {
+const BottomSheet = ({
+  visible,
+  onClose,
+  grabber = false,
+  children,
+  style,
+}) => {
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const progress = useRef(new Animated.Value(0)).current;
@@ -57,7 +66,12 @@ const BottomSheet = ({ visible, onClose, grabber = false, children, style }) => 
     maxHeight: screenHeight * SIZES.sheetMaxHeightRatio,
     paddingBottom: Math.max(insets.bottom, SIZES.minBottomInset),
     transform: [
-      { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [screenHeight, 0] }) },
+      {
+        translateY: progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [screenHeight, 0],
+        }),
+      },
     ],
   };
 
@@ -71,7 +85,11 @@ const BottomSheet = ({ visible, onClose, grabber = false, children, style }) => 
       onRequestClose={close}
     >
       <Animated.View style={[styles.backdrop, { opacity: progress }]}>
-        <Pressable style={styles.fill} onPress={close} accessibilityLabel="Close" />
+        <Pressable
+          style={styles.fill}
+          onPress={close}
+          accessibilityLabel="Close"
+        />
       </Animated.View>
 
       <Animated.View style={[styles.sheet, sheetStyle, style]}>

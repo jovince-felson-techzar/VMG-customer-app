@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import AppText from './AppText';
 import { COLORS, CONTROL_SIZES, RADIUS, SPACING } from '../../constants/theme';
 
-/** Figma "Status Chip" tones: background + text / dot colour. */
 const TONES = {
   blue: { background: COLORS.primaryTint, color: COLORS.primary },
   orange: { background: COLORS.warningSurface, color: COLORS.warningText },
@@ -12,12 +11,6 @@ const TONES = {
   red: { background: COLORS.dangerTint, color: COLORS.danger },
 };
 
-/**
- * Small rounded status pill with a dot.
- *
- * @param {string} label
- * @param {'blue'|'orange'|'gray'|'green'|'red'} tone
- */
 const StatusChip = ({ label, tone = 'blue', style }) => {
   const { background, color } = TONES[tone];
   return (

@@ -1,10 +1,3 @@
-/**
- * Registration form ⇄ API (POST /customers/register).
- *
- *  buildRegistrationPayload – form values → request body
- *  getRegistrationErrorMessage – API error → text for the user,
- *    using the form labels (e.g. "Business name is required")
- */
 import { toOptionValue } from './registrationOptions';
 import {
   COMPANY_ADDRESS_SECTIONS,
@@ -28,10 +21,11 @@ const SECTIONS = {
     ...FINANCE_CONTACT_SECTIONS,
     ...POD_CONTACT_SECTIONS,
   ],
-  [CUSTOMER_TYPES.INDIVIDUAL]: [...INDIVIDUAL_DETAILS_SECTIONS, ...INDIVIDUAL_ADDRESS_SECTIONS],
+  [CUSTOMER_TYPES.INDIVIDUAL]: [
+    ...INDIVIDUAL_DETAILS_SECTIONS,
+    ...INDIVIDUAL_ADDRESS_SECTIONS,
+  ],
 };
-
-/* ── Form key → API field path ─────────────────────────────── */
 
 const ADDRESS_PATHS = {
   addressLine1: 'address.addressLine1',
@@ -54,7 +48,6 @@ const CONTACT_FIELD_PATHS = {
 
 const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
 
-// operationPrimaryFullName → contacts.operation.primary.fullName (all 3 types × 2 priorities)
 const CONTACT_PATHS = Object.fromEntries(
   ['operation', 'finance', 'pod'].flatMap(type =>
     ['primary', 'secondary'].flatMap(priority =>
@@ -97,20 +90,25 @@ const FIELD_PATHS = {
   alternatePhone: 'personal.alternatePhone',
 };
 
-// Required groups are always sent, so a missing field is reported by its own name.
 const EMPTY_GROUPS = {
   [CUSTOMER_TYPES.COMPANY]: () => ({
     company: {},
     address: {},
     phone: {},
     billing: {},
-    contacts: { operation: { primary: {} }, finance: { primary: {} }, pod: { primary: {} } },
+    contacts: {
+      operation: { primary: {} },
+      finance: { primary: {} },
+      pod: { primary: {} },
+    },
   }),
   [CUSTOMER_TYPES.INDIVIDUAL]: () => ({ personal: {}, address: {} }),
 };
 
 const isEmpty = value =>
-  value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+  value === undefined ||
+  value === null ||
+  (typeof value === 'string' && value.trim() === '');
 
 const setPath = (target, path, value) => {
   const keys = path.split('.');
@@ -123,7 +121,6 @@ const setPath = (target, path, value) => {
   node[last] = value;
 };
 
-/** Form values (registrationStore) → POST /customers/register body. */
 export const buildRegistrationPayload = (customerType, values) => {
   const payload = { customerType, ...EMPTY_GROUPS[customerType]() };
 
@@ -132,13 +129,13 @@ export const buildRegistrationPayload = (customerType, values) => {
     .forEach(field => {
       const path = FIELD_PATHS[field.key];
       if (!path) {
-        return; // display-only rows, e.g. the locked "Payment" row
+        return;
       }
       let value = values[field.key];
       if (field.type === 'toggle') {
         value = !!value;
       } else if (isEmpty(value)) {
-        return; // empty optional fields are left out
+        return;
       } else if (field.optionsKey) {
         value = toOptionValue(field.optionsKey, value);
       } else if (typeof value === 'string') {
@@ -150,12 +147,9 @@ export const buildRegistrationPayload = (customerType, values) => {
   return payload;
 };
 
-/* ── Errors ────────────────────────────────────────────────── */
+const sectionName = title =>
+  capitalize(title.replace(/\s*\(OPTIONAL\)$/, '').toLowerCase());
 
-// "SECONDARY OPERATION CONTACT (OPTIONAL)" → "Secondary operation contact"
-const sectionName = title => capitalize(title.replace(/\s*\(OPTIONAL\)$/, '').toLowerCase());
-
-// API path → { key, label } for every form field of both flows.
 const FIELDS_BY_PATH = Object.fromEntries(
   Object.values(SECTIONS)
     .flat()
@@ -174,11 +168,6 @@ const FIELDS_BY_PATH = Object.fromEntries(
 
 const MAX_ERROR_LINES = 6;
 
-/**
- * Text for an Alert from a failed API call.
- * @param {Error}  error  - axios error
- * @param {object} values - form values, to tell "required" apart from "invalid"
- */
 export const getRegistrationErrorMessage = (error, values = {}) => {
   if (!error.response) {
     return "Can't reach the server. Check your internet connection and try again.";
@@ -195,10 +184,15 @@ export const getRegistrationErrorMessage = (error, values = {}) => {
         if (!info) {
           return fieldMessage;
         }
-        return isEmpty(values[info.key]) ? `${info.label} is required` : `${info.label}: ${fieldMessage}`;
+        return isEmpty(values[info.key])
+          ? `${info.label} is required`
+          : `${info.label}: ${fieldMessage}`;
       }),
     ),
   ];
   const extra = lines.length - MAX_ERROR_LINES;
-  return [...lines.slice(0, MAX_ERROR_LINES), ...(extra > 0 ? [`…and ${extra} more`] : [])].join('\n');
+  return [
+    ...lines.slice(0, MAX_ERROR_LINES),
+    ...(extra > 0 ? [`…and ${extra} more`] : []),
+  ].join('\n');
 };

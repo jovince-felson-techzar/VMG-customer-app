@@ -5,10 +5,15 @@ import AppText from '../../../../components/ui/AppText';
 import IconBox from '../../../../components/ui/IconBox';
 import { INDIVIDUAL_DETAILS_SECTIONS } from '../../registrationFields';
 import { useEmailCheck } from '../../hooks';
-import { AVATAR_SIZES, COLORS, ICON_SIZES, RADIUS, SPACING } from '../../../../constants/theme';
+import {
+  AVATAR_SIZES,
+  COLORS,
+  ICON_SIZES,
+  RADIUS,
+  SPACING,
+} from '../../../../constants/theme';
 import { RegisterCameraIcon } from '../../../../assets/icons';
 
-/** Individual 1 / 2 – Personal details. Checks the email is free before moving on. */
 const IndividualDetailsScreen = ({ navigation }) => {
   const [checkEmail, checking] = useEmailCheck();
 
@@ -30,7 +35,11 @@ const IndividualDetailsScreen = ({ navigation }) => {
       onContinue={handleContinue}
       busy={checking}
       extra={
-        <Pressable style={styles.photo} accessibilityRole="button" accessibilityLabel="Add profile photo">
+        <Pressable
+          style={styles.photo}
+          accessibilityRole="button"
+          accessibilityLabel="Add profile photo"
+        >
           <View style={styles.avatar}>
             <IconBox Icon={RegisterCameraIcon} size={ICON_SIZES.xxl} />
           </View>

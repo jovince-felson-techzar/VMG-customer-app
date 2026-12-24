@@ -7,7 +7,6 @@ import IconBox from './IconBox';
 import { COLORS, ICON_SIZES, SIZES, SPACING } from '../../constants/theme';
 import { RegisterCheckSelectedIcon } from '../../assets/icons';
 
-/** One selectable option. */
 const OptionRow = memo(({ option, selected, onPress }) => (
   <Pressable
     onPress={() => onPress(option)}
@@ -15,28 +14,35 @@ const OptionRow = memo(({ option, selected, onPress }) => (
     accessibilityState={{ selected }}
     style={({ pressed }) => [styles.option, pressed && styles.optionPressed]}
   >
-    <AppText variant="body" color={selected ? COLORS.primary : COLORS.textPrimary} style={styles.optionText}>
+    <AppText
+      variant="body"
+      color={selected ? COLORS.primary : COLORS.textPrimary}
+      style={styles.optionText}
+    >
       {option}
     </AppText>
-    {selected ? <IconBox Icon={RegisterCheckSelectedIcon} size={ICON_SIZES.xs} /> : null}
+    {selected ? (
+      <IconBox Icon={RegisterCheckSelectedIcon} size={ICON_SIZES.xs} />
+    ) : null}
   </Pressable>
 ));
 
-/**
- * Bottom sheet with a list of options, used by select form rows.
- *
- * @param {boolean}  visible
- * @param {string}   title    - sheet title (field label)
- * @param {string[]} options
- * @param {string}   value    - currently selected option
- * @param {Function} onSelect - called with the chosen option
- * @param {Function} onClose  - called after the sheet has closed
- */
-const SelectSheet = ({ visible, title, options = [], value, onSelect, onClose }) => (
+const SelectSheet = ({
+  visible,
+  title,
+  options = [],
+  value,
+  onSelect,
+  onClose,
+}) => (
   <BottomSheet visible={visible} onClose={onClose}>
     {close => (
       <>
-        <AppText variant="headline" style={styles.title} accessibilityRole="header">
+        <AppText
+          variant="headline"
+          style={styles.title}
+          accessibilityRole="header"
+        >
           {title}
         </AppText>
         <ScrollView showsVerticalScrollIndicator={false} bounces={false}>

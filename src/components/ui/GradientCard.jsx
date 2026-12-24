@@ -2,11 +2,6 @@ import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { COLORS, RADIUS, SIZES, SPACING } from '../../constants/theme';
 
-/**
- * Brand-gradient card ("Need a truck?", "Outstanding balance").
- *
- * @param {boolean} glow - draw the soft circle in the top-right corner
- */
 const GradientCard = ({ glow = false, children, style }) => (
   <View style={[styles.card, style]}>
     {glow ? <View style={styles.glow} pointerEvents="none" /> : null}

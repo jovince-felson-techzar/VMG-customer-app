@@ -40,18 +40,20 @@ const CUSTOMER_TYPES = {
 
 const CUSTOMER_TYPE_ENTRIES = Object.entries(CUSTOMER_TYPES);
 
-/** Register 0 – choose Company or Individual. */
 const CustomerTypeScreen = ({ navigation }) => {
   const [selectedType, setSelectedType] = useState('company');
   const selected = CUSTOMER_TYPES[selectedType];
 
-  // Fetch the dropdown lists (currency, state …) while the user picks a type.
   useEffect(() => {
     loadRegistrationOptions();
   }, []);
 
   const navBar = useMemo(
-    () => ({ title: 'Create account', backLabel: 'Sign in', onBack: navigation.goBack }),
+    () => ({
+      title: 'Create account',
+      backLabel: 'Sign in',
+      onBack: navigation.goBack,
+    }),
     [navigation],
   );
   const handleContinue = useCallback(
@@ -70,7 +72,8 @@ const CustomerTypeScreen = ({ navigation }) => {
         How will you use VMG?
       </AppText>
       <AppText variant="subheadline" color={COLORS.textSecondary}>
-        Choose your customer type. The registration form shows only the fields that apply to you.
+        Choose your customer type. The registration form shows only the fields
+        that apply to you.
       </AppText>
 
       {CUSTOMER_TYPE_ENTRIES.map(([type, config]) => (

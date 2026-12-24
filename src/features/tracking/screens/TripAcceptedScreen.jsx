@@ -16,22 +16,25 @@ import {
   toTripSummary,
 } from '../../orders/tripStatus';
 import { orEmpty } from '../../../utils/format';
-import { AVATAR_SIZES, COLORS, RADIUS, SPACING } from '../../../constants/theme';
+import {
+  AVATAR_SIZES,
+  COLORS,
+  RADIUS,
+  SPACING,
+} from '../../../constants/theme';
 import { TripAcceptedCheckIcon } from '../../../assets/icons';
 
-// "Track trip" only while the trip is still running (this screen is also
-// opened from a completed trip's "Driver & truck" link).
 const TRACKABLE = ['ACCEPTED', 'IN_TRANSIT'];
 
-/**
- * Trip – accepted by the driver (driver & truck details).
- * Params: `bookingId`, `tripId` (booking code).
- */
 const TripAcceptedScreen = ({ navigation, route }) => {
   const { bookingId } = route.params ?? {};
   const { trip, error, reload } = useTrip(bookingId);
 
-  const navBar = { title: 'Trip details', backLabel: 'Trips', onBack: navigation.goBack };
+  const navBar = {
+    title: 'Trip details',
+    backLabel: 'Trips',
+    onBack: navigation.goBack,
+  };
   if (!trip) {
     return (
       <ScreenLayout navBar={navBar} contentStyle={styles.content}>
@@ -54,7 +57,10 @@ const TripAcceptedScreen = ({ navigation, route }) => {
           <Button
             title="Track trip"
             onPress={() =>
-              navigation.navigate('LiveTracking', { bookingId: trip.id, tripId: trip.bookingCode })
+              navigation.navigate('LiveTracking', {
+                bookingId: trip.id,
+                tripId: trip.bookingCode,
+              })
             }
           />
         ) : undefined
@@ -62,7 +68,11 @@ const TripAcceptedScreen = ({ navigation, route }) => {
     >
       {acceptedAt ? (
         <View style={styles.banner}>
-          <IconCircle Icon={TripAcceptedCheckIcon} size={AVATAR_SIZES.iconSm} backgroundColor={COLORS.success} />
+          <IconCircle
+            Icon={TripAcceptedCheckIcon}
+            size={AVATAR_SIZES.iconSm}
+            backgroundColor={COLORS.success}
+          />
           <View style={styles.bannerTexts}>
             <AppText variant="headline" color={COLORS.successText}>
               Trip accepted

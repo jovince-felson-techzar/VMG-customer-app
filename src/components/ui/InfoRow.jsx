@@ -3,16 +3,17 @@ import { StyleSheet, View } from 'react-native';
 import AppText from './AppText';
 import { COLORS, SIZES, SPACING } from '../../constants/theme';
 
-/**
- * Read-only "label … value" row (Figma "Form Row" – detail style).
- *
- * @param {string} label
- * @param {string} value
- * @param {string} valueColor - e.g. placeholder colour for an empty value
- */
 const InfoRow = ({ label, value, valueColor = COLORS.textPrimary, style }) => (
-  <View style={[styles.row, style]} accessible accessibilityLabel={`${label}, ${value}`}>
-    <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.label}>
+  <View
+    style={[styles.row, style]}
+    accessible
+    accessibilityLabel={`${label}, ${value}`}
+  >
+    <AppText
+      variant="subheadline"
+      color={COLORS.textSecondary}
+      style={styles.label}
+    >
       {label}
     </AppText>
     <AppText variant="subheadline" color={valueColor} style={styles.value}>

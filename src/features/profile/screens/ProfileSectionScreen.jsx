@@ -14,23 +14,29 @@ import {
 import { useCustomerProfile } from '../../auth/hooks';
 import { COLORS, SPACING } from '../../../constants/theme';
 
-/** Profile sections opened from the Profile tab (route param `section`). */
 const SECTIONS = {
-  company: { title: 'Company details', build: companyDetailsSections, showHeader: true },
+  company: {
+    title: 'Company details',
+    build: companyDetailsSections,
+    showHeader: true,
+  },
   address: { title: 'Address & phone', build: addressPhoneSections },
   billing: { title: 'Billing & tax', build: billingTaxSections },
   pod: { title: 'POD & mail settings', build: podMailSections },
   contacts: { title: 'Contacts', build: contactSections },
 };
 
-/** Profile – read-only section of the signed-in company customer. */
 const ProfileSectionScreen = ({ navigation, route }) => {
   const config = SECTIONS[route.params?.section] ?? SECTIONS.company;
   const { profile, error, refresh } = useCustomerProfile();
 
   // Dummy until the profile update API is connected.
   const edit = useCallback(
-    () => Alert.alert(`Edit ${config.title.toLowerCase()}`, 'Changes are sent to VMG for approval.'),
+    () =>
+      Alert.alert(
+        `Edit ${config.title.toLowerCase()}`,
+        'Changes are sent to VMG for approval.',
+      ),
     [config],
   );
 
@@ -49,7 +55,10 @@ const ProfileSectionScreen = ({ navigation, route }) => {
       {profile ? (
         <>
           {config.showHeader ? (
-            <ProfileHeaderCard title={profile.displayName} subtitle="Profile picture · tap Edit to replace" />
+            <ProfileHeaderCard
+              title={profile.displayName}
+              subtitle="Profile picture · tap Edit to replace"
+            />
           ) : null}
           <InfoSections sections={config.build(profile)} />
         </>

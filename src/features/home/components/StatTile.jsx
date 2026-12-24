@@ -1,14 +1,13 @@
 import React, { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import AppText from '../../../components/ui/AppText';
-import { BORDER_WIDTH, COLORS, RADIUS, SPACING } from '../../../constants/theme';
+import {
+  BORDER_WIDTH,
+  COLORS,
+  RADIUS,
+  SPACING,
+} from '../../../constants/theme';
 
-/**
- * Small number + caption tile (Home stats row).
- *
- * @param {string|number} value
- * @param {string}        label
- */
 const StatTile = ({ value, label }) => (
   <View style={styles.tile} accessible accessibilityLabel={`${value} ${label}`}>
     <AppText variant="title2">{value}</AppText>

@@ -28,19 +28,14 @@ const ContactButton = ({ Icon, label, onPress }) => (
     accessibilityLabel={label}
     style={({ pressed }) => pressed && styles.pressed}
   >
-    <IconCircle Icon={Icon} size={AVATAR_SIZES.sm} backgroundColor={COLORS.primaryTint} />
+    <IconCircle
+      Icon={Icon}
+      size={AVATAR_SIZES.sm}
+      backgroundColor={COLORS.primaryTint}
+    />
   </Pressable>
 );
 
-/**
- * Person card: initials avatar, name, role line, optional message / call
- * buttons and optional detail columns (driver & truck, person in charge,
- * replacement driver).
- *
- * @param {object} person     - { initials, name, meta, phone }
- * @param {Array}  details    - DetailColumns items shown under a separator
- * @param {'blue'|'green'} avatarTone
- */
 const PersonCard = ({ person, details, avatarTone = 'blue' }) => {
   const tone = AVATAR_TONES[avatarTone];
   return (

@@ -1,15 +1,14 @@
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import AppText from './AppText';
-import { COLORS, RADIUS, SHADOWS, SPACING, TEXT_FIT } from '../../constants/theme';
+import {
+  COLORS,
+  RADIUS,
+  SHADOWS,
+  SPACING,
+  TEXT_FIT,
+} from '../../constants/theme';
 
-/**
- * iOS-style segmented control (Figma "Goods Type").
- *
- * @param {string[]} options
- * @param {string}   value    - selected option
- * @param {Function} onChange - called with the tapped option
- */
 const SegmentedControl = ({ options, value, onChange, style }) => (
   <View style={[styles.track, style]} accessibilityRole="tablist">
     {options.map(option => {
@@ -46,8 +45,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.fill,
   },
-  // Width follows the label (longer labels such as "Pending POD" get more
-  // room) and the spare space is shared equally, so every label stays on one line.
   segment: {
     flexGrow: 1,
     flexShrink: 1,

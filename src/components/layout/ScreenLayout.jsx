@@ -15,27 +15,6 @@ import { COLORS, SIZES, SPACING } from '../../constants/theme';
 
 const KEYBOARD_DISMISS_MODE = Platform.OS === 'ios' ? 'interactive' : 'on-drag';
 
-/**
- * Standard screen wrapper used by every onboarding screen.
- *
- * - draws under the status bar and pads by the safe-area insets
- * - optional NavBar
- * - scrollable content that stays above the keyboard
- *   (KeyboardAvoidingView – needed on Android too because the app
- *   runs edge-to-edge, where adjustResize has no effect)
- * - keeps the focused input visible (see KeyboardScrollContext)
- * - optional footer pinned to the bottom (primary action area)
- *
- * @param {object}    navBar          - NavBar props; omit for no nav bar
- * @param {ReactNode} footer          - pinned bottom content (buttons)
- * @param {number}    footerGap       - space between footer and home indicator
- * @param {number}    footerTopPadding
- * @param {string}    backgroundColor
- * @param {object}    contentStyle    - style for the scroll content container
- * @param {ReactNode} background      - decorative layer drawn behind everything
- * @param {boolean}   inTabs          - screen sits above the tab bar (the tab bar
- *                                      already covers the bottom safe area)
- */
 const ScreenLayout = ({
   navBar,
   footer,
@@ -48,7 +27,9 @@ const ScreenLayout = ({
   children,
 }) => {
   const insets = useSafeAreaInsets();
-  const bottomInset = inTabs ? SPACING.s24 : Math.max(insets.bottom, SIZES.minBottomInset);
+  const bottomInset = inTabs
+    ? SPACING.s24
+    : Math.max(insets.bottom, SIZES.minBottomInset);
 
   const scrollRef = useRef(null);
   const contentRef = useRef(null);
@@ -106,15 +87,20 @@ const ScreenLayout = ({
     [revealFocusedInput],
   );
 
-  // Offset is tracked at the end of user scrolls only (no per-frame JS work).
   const handleScrollEnd = useCallback(event => {
     viewport.current.offset = event.nativeEvent.contentOffset.y;
   }, []);
 
   return (
     <KeyboardScrollContext.Provider value={scrollToInput}>
-      <View style={[styles.screen, { backgroundColor, paddingTop: insets.top }]}>
-        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <View
+        style={[styles.screen, { backgroundColor, paddingTop: insets.top }]}
+      >
+        <StatusBar
+          barStyle="dark-content"
+          backgroundColor="transparent"
+          translucent
+        />
         {background}
 
         {navBar ? <NavBar {...navBar} /> : null}
@@ -133,7 +119,11 @@ const ScreenLayout = ({
           >
             <View
               ref={contentRef}
-              style={[styles.content, !footer && { paddingBottom: bottomInset }, contentStyle]}
+              style={[
+                styles.content,
+                !footer && { paddingBottom: bottomInset },
+                contentStyle,
+              ]}
             >
               {children}
             </View>
@@ -143,7 +133,10 @@ const ScreenLayout = ({
             <View
               style={[
                 styles.footer,
-                { paddingTop: footerTopPadding, paddingBottom: bottomInset + footerGap },
+                {
+                  paddingTop: footerTopPadding,
+                  paddingBottom: bottomInset + footerGap,
+                },
               ]}
             >
               {footer}

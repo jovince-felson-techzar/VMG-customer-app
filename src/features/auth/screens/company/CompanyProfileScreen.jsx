@@ -5,10 +5,15 @@ import AppText from '../../../../components/ui/AppText';
 import IconBox from '../../../../components/ui/IconBox';
 import { COMPANY_PROFILE_SECTIONS } from '../../registrationFields';
 import { useEmailCheck } from '../../hooks';
-import { AVATAR_SIZES, COLORS, ICON_SIZES, RADIUS, SPACING } from '../../../../constants/theme';
+import {
+  AVATAR_SIZES,
+  COLORS,
+  ICON_SIZES,
+  RADIUS,
+  SPACING,
+} from '../../../../constants/theme';
 import { RegisterCameraLargeIcon } from '../../../../assets/icons';
 
-/** Company 1 / 6 – Company profile. Checks the email is free before moving on. */
 const CompanyProfileScreen = ({ navigation }) => {
   const [checkEmail, checking] = useEmailCheck();
 

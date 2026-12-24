@@ -50,14 +50,14 @@ import {
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-/** "Shah Alam → Klang · 3 stops" */
 const routeTitle = route => {
   const city = stop => stop?.city ?? '';
   const stops = route.pickups.length + route.dropoffs.length;
-  return `${city(route.pickups[0])} → ${city(route.dropoffs[route.dropoffs.length - 1])} · ${plural(stops, 'stop')}`;
+  return `${city(route.pickups[0])} → ${city(
+    route.dropoffs[route.dropoffs.length - 1],
+  )} · ${plural(stops, 'stop')}`;
 };
 
-/** Load row: label + value on the left, stepper on the right. */
 const LoadStepperRow = ({ label, value, unit, onChange, min, max }) => (
   <View style={styles.loadRow}>
     <View style={styles.loadTexts}>
@@ -66,36 +66,46 @@ const LoadStepperRow = ({ label, value, unit, onChange, min, max }) => (
       </AppText>
       <AppText variant="headline">{`${value} ${unit}`}</AppText>
     </View>
-    <Stepper value={value} onChange={onChange} min={min} max={max} label={label} />
+    <Stepper
+      value={value}
+      onChange={onChange}
+      min={min}
+      max={max}
+      label={label}
+    />
   </View>
 );
 
-/** Booking – New booking (schedule, routes and load). */
 const NewBookingScreen = ({ navigation }) => {
   const draft = useBookingDraft();
   const { profile } = useCustomerProfile();
   const { options } = useBookingOptions();
   const { limits, goodsTypes } = options;
-  const blocked = options.canBook === false; // account not approved / inactive
-  const isEditing = !!draft.editingId; // editing an existing booking (bookingToDraft)
+  const blocked = options.canBook === false;
+  const isEditing = !!draft.editingId;
   const scheduleLabel = formatLoadingAt(draft.loadingAt);
   const [scheduleOpen, setScheduleOpen] = useState(false);
 
-  // Bookable slots; an edited booking's own time is listed too when it is not a standard slot.
   const scheduleOptions = useMemo(() => {
     const slots = getBookableSchedule(limits);
     if (!isEditing) {
       return slots;
     }
-    const current = { label: formatLoadingAt(draft.loadingAt), loadingAt: draft.loadingAt };
-    const tooSoon = new Date(draft.loadingAt).getTime() < Date.now() + limits.minLeadMinutes * 60000;
+    const current = {
+      label: formatLoadingAt(draft.loadingAt),
+      loadingAt: draft.loadingAt,
+    };
+    const tooSoon =
+      new Date(draft.loadingAt).getTime() <
+      Date.now() + limits.minLeadMinutes * 60000;
     if (tooSoon || slots.some(slot => slot.label === current.label)) {
       return slots;
     }
-    return [...slots, current].sort((a, b) => new Date(a.loadingAt) - new Date(b.loadingAt));
+    return [...slots, current].sort(
+      (a, b) => new Date(a.loadingAt) - new Date(b.loadingAt),
+    );
   }, [draft.loadingAt, isEditing, limits]);
 
-  // Leaving an edit (Cancel / hardware back) drops it, so "Book a trip" starts fresh.
   useEffect(
     () => () => {
       if (bookingStore.get().editingId) {
@@ -105,20 +115,21 @@ const NewBookingScreen = ({ navigation }) => {
     [],
   );
 
-  // Options loaded: keep the draft inside the backend's goods types and limits.
   useEffect(() => {
     bookingStore.update(d => fitDraftToOptions(d, options));
   }, [options]);
 
-  // Goods type: the draft keeps the value ("PALLET"), the control shows the label ("Pallet").
-  const goodsTypeLabel = goodsTypes.find(type => type.value === draft.goodsType)?.label;
+  const goodsTypeLabel = goodsTypes.find(
+    type => type.value === draft.goodsType,
+  )?.label;
 
-  // Profile loaded after the draft was made: start the first route at the customer's address.
   const firstRoute = draft.routes[0];
   useEffect(() => {
     const place = getCustomerPlace();
     if (place && firstRoute && firstRoute.pickups.length === 0) {
-      bookingStore.update(d => setStopPlace(d, { routeId: firstRoute.id, kind: 'pickups', place }));
+      bookingStore.update(d =>
+        setStopPlace(d, { routeId: firstRoute.id, kind: 'pickups', place }),
+      );
     }
   }, [profile, firstRoute]);
   const [menuRouteId, setMenuRouteId] = useState(null);
@@ -132,7 +143,10 @@ const NewBookingScreen = ({ navigation }) => {
   const menuRoute = draft.routes[menuIndex];
 
   const update = bookingStore.update;
-  const set = useCallback(key => value => update(d => ({ ...d, [key]: value })), [update]);
+  const set = useCallback(
+    key => value => update(d => ({ ...d, [key]: value })),
+    [update],
+  );
 
   const cancel = useCallback(() => {
     bookingStore.reset();
@@ -146,7 +160,6 @@ const NewBookingScreen = ({ navigation }) => {
 
   const canAddRoute = draft.routes.length < limits.maxRoutes;
 
-  // Check everything the backend checks before showing the Review screen.
   const review = () => {
     const errors = validateDraft(draft, options);
     if (errors.length) {
@@ -160,9 +173,15 @@ const NewBookingScreen = ({ navigation }) => {
     ? [
         {
           key: 'edit',
-          label: reorderRouteId === menuRoute.id ? 'Done editing stops' : 'Edit route stops',
+          label:
+            reorderRouteId === menuRoute.id
+              ? 'Done editing stops'
+              : 'Edit route stops',
           Icon: BookingEditIcon,
-          onPress: () => setReorderRouteId(id => (id === menuRoute.id ? null : menuRoute.id)),
+          onPress: () =>
+            setReorderRouteId(id =>
+              id === menuRoute.id ? null : menuRoute.id,
+            ),
         },
         ...(canAddRoute
           ? [
@@ -197,27 +216,36 @@ const NewBookingScreen = ({ navigation }) => {
 
   return (
     <ScreenLayout
-      navBar={{ title: isEditing ? 'Edit booking' : 'New booking', backLabel: 'Cancel', onBack: cancel }}
+      navBar={{
+        title: isEditing ? 'Edit booking' : 'New booking',
+        backLabel: 'Cancel',
+        onBack: cancel,
+      }}
       contentStyle={styles.content}
       footerTopPadding={SPACING.md}
-      footer={<Button title="Review booking" onPress={review} disabled={blocked} />}
+      footer={
+        <Button title="Review booking" onPress={review} disabled={blocked} />
+      }
     >
       {blocked ? (
         <View style={styles.blockedNote}>
           <AppText variant="footnote" color={COLORS.primary}>
-            {options.blockedReason ?? 'Your account cannot book trips right now. Please contact VMG.'}
+            {options.blockedReason ??
+              'Your account cannot book trips right now. Please contact VMG.'}
           </AppText>
         </View>
       ) : null}
 
-      {/* Schedule */}
       <View style={styles.section}>
         <SectionHeader title="SCHEDULE" />
         <Pressable
           onPress={() => setScheduleOpen(true)}
           accessibilityRole="button"
           accessibilityLabel={`Loading date & time, ${scheduleLabel}`}
-          style={({ pressed }) => [styles.scheduleRow, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.scheduleRow,
+            pressed && styles.pressed,
+          ]}
         >
           <IconCircle
             Icon={BookingCalendarIcon}
@@ -234,13 +262,15 @@ const NewBookingScreen = ({ navigation }) => {
         </Pressable>
       </View>
 
-      {/* Routes */}
       <View style={styles.section}>
         <SectionHeader
           title="ROUTES"
           right={
             <AppText variant="footnoteSemiBold" color={COLORS.primary}>
-              {`${plural(draft.routes.length, 'route')} · ${plural(stopCount, 'stop')}`}
+              {`${plural(draft.routes.length, 'route')} · ${plural(
+                stopCount,
+                'stop',
+              )}`}
             </AppText>
           }
         />
@@ -253,10 +283,16 @@ const NewBookingScreen = ({ navigation }) => {
               editable
               reordering={reorderRouteId === route.id}
               onMore={() => setMenuRouteId(route.id)}
-              onStopPress={({ kind, stopId }) => chooseLocation({ routeId: route.id, kind, stopId })}
+              onStopPress={({ kind, stopId }) =>
+                chooseLocation({ routeId: route.id, kind, stopId })
+              }
               onAddStop={kind => chooseLocation({ routeId: route.id, kind })}
-              onRemoveStop={stop => update(d => removeStop(d, { routeId: route.id, ...stop }))}
-              onReorderStop={stop => update(d => moveStopUp(d, { routeId: route.id, ...stop }))}
+              onRemoveStop={stop =>
+                update(d => removeStop(d, { routeId: route.id, ...stop }))
+              }
+              onReorderStop={stop =>
+                update(d => moveStopUp(d, { routeId: route.id, ...stop }))
+              }
               maxStops={limits.maxStopsPerRoute}
             />
           ))}
@@ -265,7 +301,10 @@ const NewBookingScreen = ({ navigation }) => {
             <Pressable
               onPress={() => update(d => addRoute(d))}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.addRoute, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.addRoute,
+                pressed && styles.pressed,
+              ]}
             >
               <IconBox Icon={PlusIcon} size={ICON_SIZES.lg} />
               <AppText variant="subheadlineSemiBold" color={COLORS.primary}>
@@ -275,14 +314,15 @@ const NewBookingScreen = ({ navigation }) => {
           ) : null}
 
           <AppText variant="footnote" color={COLORS.textTertiary}>
-            Tap any stop to change its address. Each route needs at least one pickup and one
-            drop-off, so the last one of each can't be removed.
-            {` Up to ${plural(limits.maxRoutes, 'route')}, with up to ${limits.maxStopsPerRoute} pickups and ${limits.maxStopsPerRoute} drop-offs each.`}
+            Tap any stop to change its address. Each route needs at least one
+            pickup and one drop-off, so the last one of each can't be removed.
+            {` Up to ${plural(limits.maxRoutes, 'route')}, with up to ${
+              limits.maxStopsPerRoute
+            } pickups and ${limits.maxStopsPerRoute} drop-offs each.`}
           </AppText>
         </View>
       </View>
 
-      {/* Load */}
       <View style={styles.section}>
         <SectionHeader title="LOAD" />
         <View style={styles.loadCard}>
@@ -301,7 +341,11 @@ const NewBookingScreen = ({ navigation }) => {
             <SegmentedControl
               options={goodsTypes.map(type => type.label)}
               value={goodsTypeLabel}
-              onChange={label => set('goodsType')(goodsTypes.find(type => type.label === label).value)}
+              onChange={label =>
+                set('goodsType')(
+                  goodsTypes.find(type => type.label === label).value,
+                )
+              }
             />
           </View>
           <LoadStepperRow
@@ -321,7 +365,9 @@ const NewBookingScreen = ({ navigation }) => {
         options={scheduleOptions.map(option => option.label)}
         value={scheduleLabel}
         onSelect={label =>
-          set('loadingAt')(scheduleOptions.find(option => option.label === label).loadingAt)
+          set('loadingAt')(
+            scheduleOptions.find(option => option.label === label).loadingAt,
+          )
         }
         onClose={() => setScheduleOpen(false)}
       />

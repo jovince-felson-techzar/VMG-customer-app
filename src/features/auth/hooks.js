@@ -6,21 +6,20 @@ import { getItem, removeItem, setItem } from '../../utils/storage';
 import { STORAGE_KEYS } from '../../constants/config';
 import { registrationStore } from './registrationStore';
 import { sessionStore } from './sessionStore';
-import { buildRegistrationPayload, getRegistrationErrorMessage } from './registrationPayload';
+import {
+  buildRegistrationPayload,
+  getRegistrationErrorMessage,
+} from './registrationPayload';
 import { bookingOptionsStore, bookingStore } from '../orders/bookingStore';
 import { unregisterPushToken } from '../../hooks/usePushNotifications';
 
-/* ── Session ───────────────────────────────────────────────── */
-
 const isCustomer = user => user?.role?.slug === 'customer' && !!user.customer;
 
-/** Approved customers open the main app, others the pending-approval home. */
 const homeRoutes = user =>
   user.customer.canBook
     ? [{ name: 'MainTabs' }]
     : [{ name: 'Login' }, { name: 'PendingApproval' }];
 
-/** Starts a session for `user` (new account → no data from the previous one). */
 const startSession = async (user, token) => {
   if (token) {
     await setItem(STORAGE_KEYS.AUTH_TOKEN, token);
@@ -39,16 +38,11 @@ const endSession = async () => {
   bookingOptionsStore.reset();
 };
 
-/** The whole session `{ user, profile }`; re-renders when it changes. */
-export const useSession = () => useSyncExternalStore(sessionStore.subscribe, sessionStore.get);
+export const useSession = () =>
+  useSyncExternalStore(sessionStore.subscribe, sessionStore.get);
 
-/** Short account summary of the signed-in customer (`user.customer`). */
 export const useCustomer = () => useSession().user?.customer ?? null;
 
-/**
- * Full profile of the signed-in customer (GET /customers/me).
- * Loaded once per session; `refresh()` reloads it.
- */
 export const useCustomerProfile = () => {
   const { user, profile } = useSession();
   const [loading, setLoading] = useState(false);
@@ -76,10 +70,6 @@ export const useCustomerProfile = () => {
   return { profile, loading, error, refresh };
 };
 
-/**
- * App start: with a saved token, checks it (GET /auth/me) and opens the
- * customer's home; otherwise – or when the token is no longer valid – Login.
- */
 export const restoreSession = async navigation => {
   const token = await getItem(STORAGE_KEYS.AUTH_TOKEN);
   if (token) {
@@ -88,12 +78,14 @@ export const restoreSession = async navigation => {
       const user = response.data?.data;
       if (isCustomer(user)) {
         await startSession(user);
-        navigation.reset({ index: homeRoutes(user).length - 1, routes: homeRoutes(user) });
+        navigation.reset({
+          index: homeRoutes(user).length - 1,
+          routes: homeRoutes(user),
+        });
         return;
       }
     } catch (error) {
       if (error.response?.status !== 401) {
-        // Server unreachable: keep the token, the user can sign in again.
         navigation.replace('Login');
         return;
       }
@@ -103,7 +95,6 @@ export const restoreSession = async navigation => {
   navigation.replace('Login');
 };
 
-/** Reloads the signed-in user (GET /auth/me), e.g. to see a new approval status. */
 export const refreshUser = async () => {
   const response = await authService.me();
   const user = response.data?.data;
@@ -114,10 +105,6 @@ export const refreshUser = async () => {
   return user;
 };
 
-/**
- * Sign out: tells the API, forgets the token and the customer's data, opens Login.
- * `signOut({ navigate: false })` only clears the session (the caller navigates).
- */
 export const useSignOut = () => {
   const navigation = useNavigation();
   return useCallback(
@@ -125,11 +112,8 @@ export const useSignOut = () => {
       if (!sessionStore.get().user) {
         return;
       }
-      // Tell the API while the token is still saved, then forget everything.
       await unregisterPushToken();
-      await authService.logout().catch(() => {
-        // Signing out locally is enough when the server can't be reached.
-      });
+      await authService.logout().catch(() => {});
       await endSession();
       if (navigate) {
         navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
@@ -139,12 +123,6 @@ export const useSignOut = () => {
   );
 };
 
-/* ── Registration ──────────────────────────────────────────── */
-
-/**
- * Read / write one registration field: `[value, setValue]`.
- * The component re-renders only when THIS field changes.
- */
 export const useRegistrationField = key => {
   const getSnapshot = useCallback(() => registrationStore.get(key), [key]);
   const value = useSyncExternalStore(registrationStore.subscribe, getSnapshot);
@@ -152,11 +130,6 @@ export const useRegistrationField = key => {
   return [value, setValue];
 };
 
-/**
- * Sign in (POST /auth/login): saves the token + user, then opens
- * the main app (approved customer) or the pending-approval home.
- * Returns `[signIn, signingIn]`.
- */
 export const useSignIn = () => {
   const navigation = useNavigation();
   const [signingIn, setSigningIn] = useState(false);
@@ -174,7 +147,6 @@ export const useSignIn = () => {
         const response = await authService.login(credentials);
         const { token, user } = response.data?.data ?? {};
 
-        // This app is for customers only (drivers and staff use their own apps).
         if (!isCustomer(user)) {
           Alert.alert('Sign in', 'This account is not a customer account.');
           return;
@@ -188,7 +160,10 @@ export const useSignIn = () => {
           navigation.navigate('PendingApproval');
         }
       } catch (error) {
-        Alert.alert('Sign in failed', getRegistrationErrorMessage(error, credentials));
+        Alert.alert(
+          'Sign in failed',
+          getRegistrationErrorMessage(error, credentials),
+        );
       } finally {
         setSigningIn(false);
       }
@@ -199,10 +174,6 @@ export const useSignIn = () => {
   return [signIn, signingIn];
 };
 
-/**
- * Step 1: checks the email is not registered yet (GET /customers/check-email).
- * Returns `[checkEmail, checking]`; checkEmail() resolves true when the user can continue.
- */
 export const useEmailCheck = () => {
   const [checking, setChecking] = useState(false);
 
@@ -210,7 +181,10 @@ export const useEmailCheck = () => {
     const values = registrationStore.getAll();
     const email = values.email?.trim();
     if (!email) {
-      Alert.alert('Email address is required', 'Enter the email address you will sign in with.');
+      Alert.alert(
+        'Email address is required',
+        'Enter the email address you will sign in with.',
+      );
       return false;
     }
 
@@ -218,12 +192,18 @@ export const useEmailCheck = () => {
     try {
       const response = await customerService.checkEmail(email);
       if (!response.data?.data?.available) {
-        Alert.alert('Email already registered', 'Sign in with this email, or use a different one.');
+        Alert.alert(
+          'Email already registered',
+          'Sign in with this email, or use a different one.',
+        );
         return false;
       }
       return true;
     } catch (error) {
-      Alert.alert('Check your details', getRegistrationErrorMessage(error, values));
+      Alert.alert(
+        'Check your details',
+        getRegistrationErrorMessage(error, values),
+      );
       return false;
     } finally {
       setChecking(false);
@@ -233,12 +213,6 @@ export const useEmailCheck = () => {
   return [checkEmail, checking];
 };
 
-/**
- * Last step: sends the whole form (POST /customers/register) and opens
- * the "Registration submitted" screen. Returns `[submit, submitting]`.
- *
- * @param {'COMPANY'|'INDIVIDUAL'} customerType
- */
 export const useRegistrationSubmit = customerType => {
   const navigation = useNavigation();
   const [submitting, setSubmitting] = useState(false);
@@ -247,10 +221,17 @@ export const useRegistrationSubmit = customerType => {
     const values = registrationStore.getAll();
     setSubmitting(true);
     try {
-      const response = await customerService.register(buildRegistrationPayload(customerType, values));
-      navigation.navigate('RegistrationSubmitted', { customer: response.data?.data });
+      const response = await customerService.register(
+        buildRegistrationPayload(customerType, values),
+      );
+      navigation.navigate('RegistrationSubmitted', {
+        customer: response.data?.data,
+      });
     } catch (error) {
-      Alert.alert('Registration not submitted', getRegistrationErrorMessage(error, values));
+      Alert.alert(
+        'Registration not submitted',
+        getRegistrationErrorMessage(error, values),
+      );
     } finally {
       setSubmitting(false);
     }

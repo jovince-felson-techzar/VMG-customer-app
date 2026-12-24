@@ -2,7 +2,6 @@ import React from 'react';
 import RegistrationStep from '../../components/RegistrationStep';
 import { FINANCE_CONTACT_SECTIONS } from '../../registrationFields';
 
-/** Company 5 / 6 – Finance contact. */
 const CompanyFinanceContactScreen = ({ navigation }) => (
   <RegistrationStep
     step={5}

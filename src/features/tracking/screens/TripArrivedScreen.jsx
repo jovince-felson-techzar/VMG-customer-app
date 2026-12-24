@@ -8,20 +8,29 @@ import Timeline from '../../../components/ui/Timeline';
 import TripHeader from '../components/TripHeader';
 import TripLoadState from '../components/TripLoadState';
 import { useTrip } from '../hooks';
-import { formatShortDateTime, getTripStatus, toTimeline } from '../../orders/tripStatus';
-import { COLORS, CONTROL_SIZES, ICON_SIZES, RADIUS, SPACING } from '../../../constants/theme';
+import {
+  formatShortDateTime,
+  getTripStatus,
+  toTimeline,
+} from '../../orders/tripStatus';
+import {
+  COLORS,
+  CONTROL_SIZES,
+  ICON_SIZES,
+  RADIUS,
+  SPACING,
+} from '../../../constants/theme';
 import { TripDocumentIcon, TripStepCheckIcon } from '../../../assets/icons';
 
-/**
- * Trip – delivered, waiting for the proof of delivery (backend DELIVERED).
- * The drop photo is not shown: the backend has no photo API yet.
- * Params: `bookingId`, `tripId` (booking code).
- */
 const TripArrivedScreen = ({ navigation, route }) => {
   const { bookingId } = route.params ?? {};
   const { trip, error, reload } = useTrip(bookingId);
 
-  const navBar = { title: 'Trip details', backLabel: 'Trips', onBack: navigation.goBack };
+  const navBar = {
+    title: 'Trip details',
+    backLabel: 'Trips',
+    onBack: navigation.goBack,
+  };
   if (!trip) {
     return (
       <ScreenLayout navBar={navBar} contentStyle={styles.content}>
@@ -41,7 +50,9 @@ const TripArrivedScreen = ({ navigation, route }) => {
         <Button
           variant="secondary"
           title="Report an issue"
-          onPress={() => navigation.navigate('RaiseTicket', { tripId: trip.bookingCode })}
+          onPress={() =>
+            navigation.navigate('RaiseTicket', { tripId: trip.bookingCode })
+          }
         />
       }
     >
@@ -63,8 +74,8 @@ const TripArrivedScreen = ({ navigation, route }) => {
             Sign the POD after unloading
           </AppText>
           <AppText variant="footnote" color={COLORS.primary}>
-            Check the goods, then sign and hand the proof of delivery to the driver. You will
-            receive the softcopy once it is uploaded.
+            Check the goods, then sign and hand the proof of delivery to the
+            driver. You will receive the softcopy once it is uploaded.
           </AppText>
         </View>
       </View>

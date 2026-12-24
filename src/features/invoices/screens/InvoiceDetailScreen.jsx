@@ -22,7 +22,6 @@ import {
 } from '../../../constants/theme';
 import { InvoicesBankIcon, InvoicesCopyIcon } from '../../../assets/icons';
 
-/** Invoice – unpaid invoice detail. */
 const InvoiceDetailScreen = ({ navigation, route }) => {
   const invoice = getInvoice(route.params?.invoiceId);
 
@@ -32,11 +31,19 @@ const InvoiceDetailScreen = ({ navigation, route }) => {
   );
   // Dummy until the clipboard / file APIs are added.
   const copyAccount = useCallback(
-    () => Alert.alert('Account number', `${BANK_DETAILS.bank} · ${BANK_DETAILS.account}`),
+    () =>
+      Alert.alert(
+        'Account number',
+        `${BANK_DETAILS.bank} · ${BANK_DETAILS.account}`,
+      ),
     [],
   );
   const download = useCallback(
-    () => Alert.alert('Download invoice', `${invoice.id}.pdf will be saved to your device.`),
+    () =>
+      Alert.alert(
+        'Download invoice',
+        `${invoice.id}.pdf will be saved to your device.`,
+      ),
     [invoice],
   );
 
@@ -78,7 +85,9 @@ const InvoiceDetailScreen = ({ navigation, route }) => {
       <GroupedList backgroundColor={COLORS.white} style={styles.card}>
         <LinkRow
           title={`View ${invoice.trips} completed trips`}
-          onPress={() => navigation.popTo('MainTabs', { tab: 'trips', at: Date.now() })}
+          onPress={() =>
+            navigation.popTo('MainTabs', { tab: 'trips', at: Date.now() })
+          }
         />
       </GroupedList>
 

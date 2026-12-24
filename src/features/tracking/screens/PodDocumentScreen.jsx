@@ -32,15 +32,22 @@ const ActionButton = ({ Icon, label, onPress }) => (
   </Pressable>
 );
 
-/** Trip – proof of delivery softcopy. */
 const PodDocumentScreen = ({ navigation }) => {
   const share = useCallback(
-    () => Share.share({ title: POD_DOCUMENT.fileName, message: POD_DOCUMENT.fileName }),
+    () =>
+      Share.share({
+        title: POD_DOCUMENT.fileName,
+        message: POD_DOCUMENT.fileName,
+      }),
     [],
   );
   // Dummy until the file API is connected.
   const download = useCallback(
-    () => Alert.alert('Download PDF', `${POD_DOCUMENT.fileName} will be saved to your device.`),
+    () =>
+      Alert.alert(
+        'Download PDF',
+        `${POD_DOCUMENT.fileName} will be saved to your device.`,
+      ),
     [],
   );
 
@@ -66,7 +73,6 @@ const PodDocumentScreen = ({ navigation }) => {
         <StatusChip label="To review" tone="orange" />
       </View>
 
-      {/* Document preview */}
       <View style={styles.page}>
         <View style={styles.pageTop}>
           <AppText variant="footnoteSemiBold" color={COLORS.primary}>
@@ -89,7 +95,10 @@ const PodDocumentScreen = ({ navigation }) => {
         <View style={styles.separator} />
         <View style={styles.signatures}>
           <View style={styles.signature}>
-            <Signature width={SIZES.signature.width} height={SIZES.signature.height} />
+            <Signature
+              width={SIZES.signature.width}
+              height={SIZES.signature.height}
+            />
             <AppText variant="caption2" color={COLORS.textSecondary}>
               {POD_DOCUMENT.receivedBy}
             </AppText>
@@ -103,11 +112,19 @@ const PodDocumentScreen = ({ navigation }) => {
       </View>
 
       <View style={styles.actions}>
-        <ActionButton Icon={DownloadIcon} label="Download PDF" onPress={download} />
+        <ActionButton
+          Icon={DownloadIcon}
+          label="Download PDF"
+          onPress={download}
+        />
         <ActionButton Icon={ShareIcon} label="Share" onPress={share} />
       </View>
 
-      <AppText variant="footnote" color={COLORS.textSecondary} style={styles.mailNote}>
+      <AppText
+        variant="footnote"
+        color={COLORS.textSecondary}
+        style={styles.mailNote}
+      >
         {POD_DOCUMENT.mailNote}
       </AppText>
     </ScreenLayout>

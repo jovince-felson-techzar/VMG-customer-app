@@ -10,12 +10,6 @@ import {
   SPACING,
 } from '../../constants/theme';
 
-/**
- * Numbered vertical steps with a connector line (Figma "What happens next").
- *
- * @param {Array}  steps   - [{ title, description }]
- * @param {number} current - index of the highlighted step (0-based)
- */
 const NumberedSteps = ({ steps, current = 0 }) => (
   <View>
     {steps.map((step, index) => {
@@ -24,8 +18,16 @@ const NumberedSteps = ({ steps, current = 0 }) => (
       return (
         <View key={step.title} style={styles.row}>
           <View style={styles.track}>
-            <View style={[styles.marker, active ? styles.markerActive : styles.markerTodo]}>
-              <AppText variant="caption2SemiBold" color={active ? COLORS.white : COLORS.textTertiary}>
+            <View
+              style={[
+                styles.marker,
+                active ? styles.markerActive : styles.markerTodo,
+              ]}
+            >
+              <AppText
+                variant="caption2SemiBold"
+                color={active ? COLORS.white : COLORS.textTertiary}
+              >
                 {index + 1}
               </AppText>
             </View>

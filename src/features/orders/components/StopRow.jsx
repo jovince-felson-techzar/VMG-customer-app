@@ -14,17 +14,6 @@ import {
 } from '../../../constants/theme';
 import { BookingRemoveIcon, BookingReorderIcon } from '../../../assets/icons';
 
-/**
- * One stop on a trip route (Figma "Stop Row").
- * Pickups have a hollow numbered marker, drop-offs a filled one.
- *
- * @param {'pickup'|'dropoff'} type
- * @param {number}   number    - position within its pickups / drop-offs
- * @param {string}   address
- * @param {Function} onPress   - tap the row (change address)
- * @param {Function} onRemove  - shows the remove button when set
- * @param {Function} onReorder - shows the reorder handle when set
- */
 const StopRow = ({ type, number, address, onPress, onRemove, onReorder }) => {
   const isDropOff = type === 'dropoff';
   const label = `${isDropOff ? 'Drop-off' : 'Pickup'} ${number}`;
@@ -37,8 +26,16 @@ const StopRow = ({ type, number, address, onPress, onRemove, onReorder }) => {
       accessibilityLabel={`${label}, ${address}`}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={[styles.marker, isDropOff ? styles.markerFilled : styles.markerHollow]}>
-        <AppText variant="caption2SemiBold" color={isDropOff ? COLORS.white : COLORS.primary}>
+      <View
+        style={[
+          styles.marker,
+          isDropOff ? styles.markerFilled : styles.markerHollow,
+        ]}
+      >
+        <AppText
+          variant="caption2SemiBold"
+          color={isDropOff ? COLORS.white : COLORS.primary}
+        >
           {number}
         </AppText>
       </View>

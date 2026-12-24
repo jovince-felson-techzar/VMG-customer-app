@@ -2,7 +2,6 @@ import React from 'react';
 import RegistrationStep from '../../components/RegistrationStep';
 import { COMPANY_ADDRESS_SECTIONS } from '../../registrationFields';
 
-/** Company 2 / 6 – Address & phone. */
 const CompanyAddressScreen = ({ navigation }) => (
   <RegistrationStep
     step={2}

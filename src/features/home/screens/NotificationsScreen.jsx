@@ -6,12 +6,8 @@ import GroupedList from '../../../components/ui/GroupedList';
 import NotificationRow from '../components/NotificationRow';
 import { COLORS, SIZES, SPACING } from '../../../constants/theme';
 
-// There is no notifications API in the backend yet, so the list is empty
-// (no sample notifications). Each group: { section, items: [{ id, title, time,
-// message, Icon, tone, unread, target: [screen, params] }] }.
 const NOTIFICATIONS = [];
 
-/** Notifications (opened from the bell on Home). */
 const NotificationsScreen = ({ navigation }) => {
   const [allRead, setAllRead] = useState(false);
   const readAll = useCallback(() => setAllRead(true), []);
@@ -29,7 +25,11 @@ const NotificationsScreen = ({ navigation }) => {
     >
       {NOTIFICATIONS.map(group => (
         <View key={group.section}>
-          <AppText variant="title3" accessibilityRole="header" style={styles.section}>
+          <AppText
+            variant="title3"
+            accessibilityRole="header"
+            style={styles.section}
+          >
             {group.section}
           </AppText>
           <GroupedList
@@ -47,8 +47,13 @@ const NotificationsScreen = ({ navigation }) => {
         </View>
       ))}
       {NOTIFICATIONS.length === 0 ? (
-        <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.empty}>
-          No notifications yet. Updates on your trips, invoices and tickets will appear here.
+        <AppText
+          variant="subheadline"
+          color={COLORS.textSecondary}
+          style={styles.empty}
+        >
+          No notifications yet. Updates on your trips, invoices and tickets will
+          appear here.
         </AppText>
       ) : null}
     </ScreenLayout>

@@ -26,9 +26,12 @@ import {
   SupportPlusIcon,
 } from '../../../assets/icons';
 
-/** Support tab – report an issue, my tickets, contact VMG. */
 const SupportScreen = ({ navigation }) => (
-  <ScreenLayout inTabs backgroundColor={COLORS.background} contentStyle={styles.content}>
+  <ScreenLayout
+    inTabs
+    backgroundColor={COLORS.background}
+    contentStyle={styles.content}
+  >
     <AppText variant="largeTitle" accessibilityRole="header">
       Support
     </AppText>
@@ -47,7 +50,8 @@ const SupportScreen = ({ navigation }) => (
       <View style={styles.raiseTexts}>
         <AppText variant="headline">Report a trip issue</AppText>
         <AppText variant="footnote" color={COLORS.textSecondary}>
-          Breakdown, emergency, fragile or missing goods. A person in charge responds right away.
+          Breakdown, emergency, fragile or missing goods. A person in charge
+          responds right away.
         </AppText>
       </View>
       <IconCircle
@@ -68,25 +72,36 @@ const SupportScreen = ({ navigation }) => (
           <TicketRow
             key={ticket.id}
             ticket={ticket}
-            onPress={() => navigation.navigate('TicketDetail', { ticketId: ticket.id })}
+            onPress={() =>
+              navigation.navigate('TicketDetail', { ticketId: ticket.id })
+            }
           />
         ))}
       </GroupedList>
     ) : (
-      <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.empty}>
+      <AppText
+        variant="subheadline"
+        color={COLORS.textSecondary}
+        style={styles.empty}
+      >
         No tickets yet. Issues you report will appear here.
       </AppText>
     )}
 
     <SectionHeader title="CONTACT VMG" />
-    <GroupedList backgroundColor={COLORS.white} separatorInset={SIZES.contactSeparatorInset}>
+    <GroupedList
+      backgroundColor={COLORS.white}
+      separatorInset={SIZES.contactSeparatorInset}
+    >
       <LinkRow
         squareIcon
         Icon={SupportPhoneIcon}
         iconBackground={COLORS.success}
         title="Call operations"
         subtitle={VMG_CONTACT.phone}
-        onPress={() => Linking.openURL(`tel:${VMG_CONTACT.phone.replace(/[^\d+]/g, '')}`)}
+        onPress={() =>
+          Linking.openURL(`tel:${VMG_CONTACT.phone.replace(/[^\d+]/g, '')}`)
+        }
       />
       <LinkRow
         squareIcon

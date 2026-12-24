@@ -30,7 +30,6 @@ import {
 const MAX_PHOTOS = 4;
 const tripOption = trip => `${trip.id} · ${trip.label}`;
 
-/** Details text box – keeps itself above the keyboard. */
 const DetailsInput = ({ value, onChangeText }) => {
   const scrollToInput = useScrollToInput();
   const [box, setBox] = useState(null);
@@ -52,10 +51,10 @@ const DetailsInput = ({ value, onChangeText }) => {
   );
 };
 
-/** Support – raise a new ticket for a trip. */
 const RaiseTicketScreen = ({ navigation, route }) => {
   const initialTrip =
-    TICKET_TRIPS.find(trip => trip.id === route.params?.tripId) ?? TICKET_TRIPS[0];
+    TICKET_TRIPS.find(trip => trip.id === route.params?.tripId) ??
+    TICKET_TRIPS[0];
 
   const [trip, setTrip] = useState(initialTrip);
   const [tripSheetOpen, setTripSheetOpen] = useState(false);
@@ -63,18 +62,22 @@ const RaiseTicketScreen = ({ navigation, route }) => {
   const [details, setDetails] = useState('');
   const [photos, setPhotos] = useState([]);
 
-  // Dummy until an image picker is added: adds a placeholder photo.
   const addPhoto = useCallback(
-    () => setPhotos(list => (list.length < MAX_PHOTOS ? [...list, `photo-${list.length + 1}`] : list)),
+    () =>
+      setPhotos(list =>
+        list.length < MAX_PHOTOS ? [...list, `photo-${list.length + 1}`] : list,
+      ),
     [],
   );
 
   const submit = useCallback(() => {
     if (!issueType) {
-      Alert.alert('Select an issue', 'Tell us what happened before submitting the ticket.');
+      Alert.alert(
+        'Select an issue',
+        'Tell us what happened before submitting the ticket.',
+      );
       return;
     }
-    // There is no tickets API in the backend yet, so nothing can be sent.
     Alert.alert(
       'Tickets not available yet',
       'Reporting issues in the app is being set up. Please call VMG operations for help.',
@@ -83,7 +86,11 @@ const RaiseTicketScreen = ({ navigation, route }) => {
 
   return (
     <ScreenLayout
-      navBar={{ title: 'New ticket', backLabel: 'Cancel', onBack: navigation.goBack }}
+      navBar={{
+        title: 'New ticket',
+        backLabel: 'Cancel',
+        onBack: navigation.goBack,
+      }}
       contentStyle={styles.content}
       footer={<Button title="Submit ticket" onPress={submit} />}
     >
@@ -97,7 +104,11 @@ const RaiseTicketScreen = ({ navigation, route }) => {
             onPress={() => setTripSheetOpen(true)}
           />
         ) : (
-          <LinkRow Icon={SupportTripIcon} title="No trips yet" subtitle="Trips you book will appear here" />
+          <LinkRow
+            Icon={SupportTripIcon}
+            title="No trips yet"
+            subtitle="Trips you book will appear here"
+          />
         )}
       </GroupedList>
 
@@ -131,7 +142,11 @@ const RaiseTicketScreen = ({ navigation, route }) => {
             onPress={addPhoto}
             accessibilityRole="button"
             accessibilityLabel="Add photo"
-            style={({ pressed }) => [styles.photo, styles.addPhoto, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.photo,
+              styles.addPhoto,
+              pressed && styles.pressed,
+            ]}
           >
             <IconBox Icon={SupportAddPhotoIcon} size={ICON_SIZES.xxl} />
           </Pressable>
@@ -143,7 +158,9 @@ const RaiseTicketScreen = ({ navigation, route }) => {
         title="Select trip"
         options={TICKET_TRIPS.map(tripOption)}
         value={trip ? tripOption(trip) : undefined}
-        onSelect={option => setTrip(TICKET_TRIPS.find(item => tripOption(item) === option))}
+        onSelect={option =>
+          setTrip(TICKET_TRIPS.find(item => tripOption(item) === option))
+        }
         onClose={() => setTripSheetOpen(false)}
       />
     </ScreenLayout>

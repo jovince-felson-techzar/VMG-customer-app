@@ -1,10 +1,3 @@
-/*
- * Sample proof-of-delivery document (values from the Figma design), shown
- * only by PodDocumentScreen. No trip screen links to it any more: replace
- * it with the POD API once the backend has one.
- */
-
-/** Proof of delivery document. */
 export const POD_DOCUMENT = {
   fileName: 'POD_TRP-24018.pdf',
   received: 'Received 8 Dec 2026, 2:58 PM · 1 page',
@@ -18,5 +11,6 @@ export const POD_DOCUMENT = {
     { label: 'Delivered', value: '08/12/2026 13:41' },
   ],
   receivedBy: 'Received by: Lim K. W.',
-  mailNote: 'Also sent to nor.asiah@vmglogistics.com as a link, per your POD mail settings.',
+  mailNote:
+    'Also sent to nor.asiah@vmglogistics.com as a link, per your POD mail settings.',
 };

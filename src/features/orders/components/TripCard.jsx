@@ -18,7 +18,6 @@ import { CalendarSmallIcon, TruckSmallIcon } from '../../../assets/icons';
 
 const DASHES = Array.from({ length: CONTROL_SIZES.routeDash.count });
 
-/** Hollow dot – dashes – filled dot, linking pickup and drop-off. */
 const RouteRail = () => (
   <View style={styles.rail}>
     <View style={[styles.dot, styles.dotHollow]} />
@@ -47,12 +46,6 @@ const Meta = ({ Icon, text }) => (
   </View>
 );
 
-/**
- * Trip summary card for Home and the Trips list (Figma "Trip Card").
- *
- * @param {object}   trip    - { id, code, status, from: {city, address}, to, date, load } (toTripCard in tripStatus.js)
- * @param {Function} onPress
- */
 const TripCard = ({ trip, onPress }) => {
   const status = getTripStatus(trip.status);
 

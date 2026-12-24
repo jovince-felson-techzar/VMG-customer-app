@@ -13,17 +13,13 @@ import {
   TONE_TINTS,
 } from '../../../constants/theme';
 
-/**
- * One notification: tinted icon, title, time, unread dot and message.
- *
- * @param {object}   item    - { title, time, message, Icon, tone, unread }
- * @param {Function} onPress
- */
 const NotificationRow = ({ item, onPress }) => (
   <Pressable
     onPress={onPress}
     accessibilityRole="button"
-    accessibilityLabel={`${item.unread ? 'Unread, ' : ''}${item.title}, ${item.message}`}
+    accessibilityLabel={`${item.unread ? 'Unread, ' : ''}${item.title}, ${
+      item.message
+    }`}
     style={({ pressed }) => [styles.row, pressed && styles.pressed]}
   >
     <IconCircle

@@ -7,7 +7,11 @@ import TripHeader from '../components/TripHeader';
 import TripLoadState from '../components/TripLoadState';
 import TripSummaryCard from '../components/TripSummaryCard';
 import { useTrip } from '../hooks';
-import { getTripStatus, toTimeline, toTripSummary } from '../../orders/tripStatus';
+import {
+  getTripStatus,
+  toTimeline,
+  toTripSummary,
+} from '../../orders/tripStatus';
 import {
   bookingStore,
   bookingToDraft,
@@ -17,7 +21,6 @@ import { orderService } from '../../../services';
 import { CONTROL_SIZES, SPACING } from '../../../constants/theme';
 import { TripStepCheckIcon } from '../../../assets/icons';
 
-// Header text per status. This screen also shows cancelled / rejected bookings.
 const HEADERS = {
   PENDING_REVIEW: {
     title: 'Planner is reviewing',
@@ -28,10 +31,6 @@ const HEADERS = {
   REJECTED: { title: 'Booking rejected' },
 };
 
-/**
- * Trip – under review (planner checking the booking), or cancelled / rejected.
- * Params: `bookingId`, `tripId` (booking code).
- */
 const TripReviewScreen = ({ navigation, route }) => {
   const { bookingId, tripId } = route.params ?? {};
   const { trip, error, reload } = useTrip(bookingId);
@@ -41,10 +40,13 @@ const TripReviewScreen = ({ navigation, route }) => {
     setCancelling(true);
     try {
       await orderService.cancel(bookingId);
-      await reload(); // now shows "Booking cancelled"
+      await reload();
     } catch (cancelError) {
-      Alert.alert("Couldn't cancel booking", getBookingErrorMessage(cancelError));
-      reload(); // the planner may have moved it on meanwhile
+      Alert.alert(
+        "Couldn't cancel booking",
+        getBookingErrorMessage(cancelError),
+      );
+      reload();
     } finally {
       setCancelling(false);
     }
@@ -52,20 +54,27 @@ const TripReviewScreen = ({ navigation, route }) => {
 
   const confirmCancel = useCallback(
     () =>
-      Alert.alert('Cancel request?', `Booking ${trip?.bookingCode ?? tripId} will be cancelled.`, [
-        { text: 'Keep request', style: 'cancel' },
-        { text: 'Cancel request', style: 'destructive', onPress: cancel },
-      ]),
+      Alert.alert(
+        'Cancel request?',
+        `Booking ${trip?.bookingCode ?? tripId} will be cancelled.`,
+        [
+          { text: 'Keep request', style: 'cancel' },
+          { text: 'Cancel request', style: 'destructive', onPress: cancel },
+        ],
+      ),
     [cancel, trip, tripId],
   );
 
-  // Only while the planner has not reviewed it (the backend refuses later edits).
   const edit = useCallback(() => {
     bookingStore.set(bookingToDraft(trip));
     navigation.navigate('NewBooking');
   }, [navigation, trip]);
 
-  const navBar = { title: 'Trip details', backLabel: 'Trips', onBack: navigation.goBack };
+  const navBar = {
+    title: 'Trip details',
+    backLabel: 'Trips',
+    onBack: navigation.goBack,
+  };
   if (!trip) {
     return (
       <ScreenLayout navBar={navBar} contentStyle={styles.content}>
@@ -75,8 +84,15 @@ const TripReviewScreen = ({ navigation, route }) => {
   }
 
   const status = getTripStatus(trip.status);
-  const header = HEADERS[trip.status] ?? { title: trip.statusLabel ?? status.label };
-  const reason = trip.status === 'CANCELLED' ? trip.cancelReason : trip.status === 'REJECTED' ? trip.rejectionReason : null;
+  const header = HEADERS[trip.status] ?? {
+    title: trip.statusLabel ?? status.label,
+  };
+  const reason =
+    trip.status === 'CANCELLED'
+      ? trip.cancelReason
+      : trip.status === 'REJECTED'
+      ? trip.rejectionReason
+      : null;
   const summary = toTripSummary(trip);
   const isPending = trip.status === 'PENDING_REVIEW';
 
@@ -104,7 +120,10 @@ const TripReviewScreen = ({ navigation, route }) => {
         title={header.title}
         description={reason ?? header.description}
       />
-      <TripSummaryCard trip={summary} pricePending={isPending && !summary.price} />
+      <TripSummaryCard
+        trip={summary}
+        pricePending={isPending && !summary.price}
+      />
       <Timeline
         steps={toTimeline(trip)}
         lineHeight={CONTROL_SIZES.tripTimelineLine}

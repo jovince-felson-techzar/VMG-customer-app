@@ -12,13 +12,6 @@ import {
   TONE_TINTS,
 } from '../../../constants/theme';
 
-/**
- * Selectable issue type tile ("What happened?").
- *
- * @param {object}   issue    - { label, Icon, tone }
- * @param {boolean}  selected
- * @param {Function} onPress
- */
 const IssueTypeCard = ({ issue, selected, onPress }) => (
   <Pressable
     onPress={onPress}
@@ -32,7 +25,10 @@ const IssueTypeCard = ({ issue, selected, onPress }) => (
       iconSize={ICON_SIZES.xl}
       backgroundColor={TONE_TINTS[issue.tone]}
     />
-    <AppText variant="subheadlineSemiBold" color={selected ? COLORS.primary : COLORS.textPrimary}>
+    <AppText
+      variant="subheadlineSemiBold"
+      color={selected ? COLORS.primary : COLORS.textPrimary}
+    >
       {issue.label}
     </AppText>
   </Pressable>

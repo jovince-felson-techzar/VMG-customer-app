@@ -17,11 +17,6 @@ import {
 import { useCustomerProfile } from '../../auth/hooks';
 import { COLORS, SPACING } from '../../../constants/theme';
 
-/**
- * Read-only details of the signed-in customer.
- * Individual: personal details (Profile tab). Company: everything submitted
- * at registration (opened from the pending-approval home).
- */
 const ProfileDetailsScreen = ({ navigation }) => {
   const { profile, error, refresh } = useCustomerProfile();
   const company = isCompany(profile);
@@ -29,13 +24,13 @@ const ProfileDetailsScreen = ({ navigation }) => {
   const sections = !profile
     ? []
     : company
-      ? [
-          ...companyDetailsSections(profile),
-          ...addressPhoneSections(profile),
-          ...billingTaxSections(profile).filter(section => !section.setByVmg),
-          ...contactSections(profile),
-        ]
-      : individualSections(profile);
+    ? [
+        ...companyDetailsSections(profile),
+        ...addressPhoneSections(profile),
+        ...billingTaxSections(profile).filter(section => !section.setByVmg),
+        ...contactSections(profile),
+      ]
+    : individualSections(profile);
 
   return (
     <ScreenLayout
@@ -55,8 +50,13 @@ const ProfileDetailsScreen = ({ navigation }) => {
           />
           <InfoSections sections={sections} />
           {company ? null : (
-            <AppText variant="footnote" color={COLORS.textSecondary} style={styles.note}>
-              Individual profiles have no billing & tax, POD settings or company contacts sections.
+            <AppText
+              variant="footnote"
+              color={COLORS.textSecondary}
+              style={styles.note}
+            >
+              Individual profiles have no billing & tax, POD settings or company
+              contacts sections.
             </AppText>
           )}
         </>

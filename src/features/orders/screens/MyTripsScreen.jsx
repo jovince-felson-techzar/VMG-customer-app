@@ -11,7 +11,13 @@ import TripCard from '../components/TripCard';
 import { TRIP_FILTERS, toTripCard } from '../tripStatus';
 import { useTrips } from '../hooks';
 import { useOpenTrip } from '../../tracking/hooks';
-import { AVATAR_SIZES, COLORS, ICON_SIZES, OPACITY, SPACING } from '../../../constants/theme';
+import {
+  AVATAR_SIZES,
+  COLORS,
+  ICON_SIZES,
+  OPACITY,
+  SPACING,
+} from '../../../constants/theme';
 import { TripsFilterIcon } from '../../../assets/icons';
 
 const FILTER_LABELS = TRIP_FILTERS.map(filter => filter.label);
@@ -23,12 +29,13 @@ const EMPTY_TEXT = {
   cancelled: 'No cancelled or rejected bookings.',
 };
 
-/** Trips tab – search + Active / Pending POD / Completed / Cancelled (GET /bookings/me). */
 const MyTripsScreen = () => {
   const openTrip = useOpenTrip();
   const [query, setQuery] = useState('');
   const [filterLabel, setFilterLabel] = useState(FILTER_LABELS[0]);
-  const filterKey = TRIP_FILTERS.find(filter => filter.label === filterLabel).key;
+  const filterKey = TRIP_FILTERS.find(
+    filter => filter.label === filterLabel,
+  ).key;
   const search = query.trim();
 
   const { trips: bookings, error, reload } = useTrips(filterKey, search);
@@ -38,7 +45,11 @@ const MyTripsScreen = () => {
     if (error && !bookings) {
       return (
         <View style={styles.state}>
-          <AppText variant="subheadline" color={COLORS.textSecondary} style={styles.center}>
+          <AppText
+            variant="subheadline"
+            color={COLORS.textSecondary}
+            style={styles.center}
+          >
             {error.response
               ? 'Your trips could not be loaded.'
               : "Can't reach the server. Check your internet connection."}
@@ -52,16 +63,26 @@ const MyTripsScreen = () => {
     }
     if (!trips.length) {
       return (
-        <AppText variant="subheadline" color={COLORS.textSecondary} style={[styles.center, styles.empty]}>
+        <AppText
+          variant="subheadline"
+          color={COLORS.textSecondary}
+          style={[styles.center, styles.empty]}
+        >
           {search ? 'No trips found' : EMPTY_TEXT[filterKey]}
         </AppText>
       );
     }
-    return trips.map(trip => <TripCard key={trip.id} trip={trip} onPress={() => openTrip(trip)} />);
+    return trips.map(trip => (
+      <TripCard key={trip.id} trip={trip} onPress={() => openTrip(trip)} />
+    ));
   };
 
   return (
-    <ScreenLayout inTabs backgroundColor={COLORS.background} contentStyle={styles.content}>
+    <ScreenLayout
+      inTabs
+      backgroundColor={COLORS.background}
+      contentStyle={styles.content}
+    >
       <View style={styles.titleRow}>
         <AppText variant="largeTitle" accessibilityRole="header">
           Trips
@@ -81,8 +102,16 @@ const MyTripsScreen = () => {
         </Pressable>
       </View>
 
-      <SearchField value={query} onChangeText={setQuery} placeholder="Search trip ID or location" />
-      <SegmentedControl options={FILTER_LABELS} value={filterLabel} onChange={setFilterLabel} />
+      <SearchField
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search trip ID or location"
+      />
+      <SegmentedControl
+        options={FILTER_LABELS}
+        value={filterLabel}
+        onChange={setFilterLabel}
+      />
 
       {renderList()}
     </ScreenLayout>

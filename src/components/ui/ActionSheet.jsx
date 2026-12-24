@@ -13,16 +13,6 @@ import {
   SPACING,
 } from '../../constants/theme';
 
-/**
- * Bottom sheet with a title and a list of actions plus "Cancel"
- * (Figma "Route Actions · sheet").
- *
- * @param {boolean}  visible
- * @param {string}   title
- * @param {string}   subtitle
- * @param {Array}    actions  - [{ key, label, Icon, destructive, onPress }]
- * @param {Function} onClose  - called after the sheet has closed
- */
 const ActionSheet = ({ visible, title, subtitle, actions = [], onClose }) => (
   <BottomSheet visible={visible} onClose={onClose} grabber style={styles.sheet}>
     {close => (
@@ -49,7 +39,9 @@ const ActionSheet = ({ visible, title, subtitle, actions = [], onClose }) => (
               Icon={action.Icon}
               size={AVATAR_SIZES.iconMd}
               iconSize={ICON_SIZES.sm}
-              backgroundColor={action.destructive ? COLORS.dangerTint : COLORS.primaryTint}
+              backgroundColor={
+                action.destructive ? COLORS.dangerTint : COLORS.primaryTint
+              }
             />
             <AppText
               variant="body"

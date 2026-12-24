@@ -18,14 +18,19 @@ import {
   HomeTruckIcon,
 } from '../../../assets/icons';
 
-/** Approval timeline for the signed-in customer's registration. */
 const buildSteps = customer => {
   const rejected = customer?.status === 'REJECTED';
   return [
-    { label: 'Registration submitted', meta: formatDayMonth(customer?.submittedAt), status: 'done' },
+    {
+      label: 'Registration submitted',
+      meta: formatDayMonth(customer?.submittedAt),
+      status: 'done',
+    },
     {
       label: 'VMG review',
-      meta: rejected ? `Rejected ${formatDayMonth(customer?.rejectedAt)}` : 'In progress',
+      meta: rejected
+        ? `Rejected ${formatDayMonth(customer?.rejectedAt)}`
+        : 'In progress',
       status: 'current',
     },
     { label: 'Approved · Customer ID assigned', status: 'todo' },
@@ -39,13 +44,11 @@ const LOCKED_FEATURES = [
   { label: 'Support tickets', Icon: HomeSupportIcon },
 ];
 
-/** Home – account pending approval (or rejected) for the signed-in customer. */
 const PendingApprovalScreen = ({ navigation }) => {
   const customer = useCustomer();
   const signOut = useSignOut();
   const rejected = customer?.status === 'REJECTED';
 
-  // Re-check the account: if VMG approved it meanwhile, open the main app.
   useEffect(() => {
     refreshUser()
       .then(user => {
@@ -56,7 +59,6 @@ const PendingApprovalScreen = ({ navigation }) => {
       .catch(() => {});
   }, [navigation]);
 
-  // Going back to Login signs the customer out, so no other account's data stays behind.
   useEffect(
     () =>
       navigation.addListener('beforeRemove', event => {
@@ -68,45 +70,49 @@ const PendingApprovalScreen = ({ navigation }) => {
   );
 
   return (
-  <ScreenLayout
-    backgroundColor={COLORS.background}
-    contentStyle={styles.content}
-    footerTopPadding={SPACING.none}
-    footerGap={SPACING.xl}
-    footer={
-      <>
-        <Button
-          variant="secondary"
-          title="View submitted details"
-          style={styles.outlineButton}
-          onPress={() => navigation.navigate('ProfileDetails')}
-        />
-        <Pressable style={styles.callRow} hitSlop={SPACING.md} accessibilityRole="button">
-          <IconBox Icon={HomePhoneIcon} size={ICON_SIZES.sm} />
-          <AppText variant="subheadlineSemiBold" color={COLORS.primary}>
-            Questions? Call VMG
-          </AppText>
-        </Pressable>
-      </>
-    }
-  >
-    <AppText variant="largeTitle" accessibilityRole="header">
-      {customer?.displayName}
-    </AppText>
-    <PendingBanner
-      submittedAt={formatDateTime(customer?.submittedAt)}
-      {...(rejected && {
-        title: 'Registration not approved',
-        message: customer?.rejectionReason
-          ? `Reason: ${customer.rejectionReason}`
-          : 'Please contact VMG for details.',
-      })}
-    />
-    <ApprovalSteps steps={buildSteps(customer)} />
-    <AppText variant="title3">Available after approval</AppText>
-    <LockedFeatureList items={LOCKED_FEATURES} />
-    <View style={styles.spacer} />
-  </ScreenLayout>
+    <ScreenLayout
+      backgroundColor={COLORS.background}
+      contentStyle={styles.content}
+      footerTopPadding={SPACING.none}
+      footerGap={SPACING.xl}
+      footer={
+        <>
+          <Button
+            variant="secondary"
+            title="View submitted details"
+            style={styles.outlineButton}
+            onPress={() => navigation.navigate('ProfileDetails')}
+          />
+          <Pressable
+            style={styles.callRow}
+            hitSlop={SPACING.md}
+            accessibilityRole="button"
+          >
+            <IconBox Icon={HomePhoneIcon} size={ICON_SIZES.sm} />
+            <AppText variant="subheadlineSemiBold" color={COLORS.primary}>
+              Questions? Call VMG
+            </AppText>
+          </Pressable>
+        </>
+      }
+    >
+      <AppText variant="largeTitle" accessibilityRole="header">
+        {customer?.displayName}
+      </AppText>
+      <PendingBanner
+        submittedAt={formatDateTime(customer?.submittedAt)}
+        {...(rejected && {
+          title: 'Registration not approved',
+          message: customer?.rejectionReason
+            ? `Reason: ${customer.rejectionReason}`
+            : 'Please contact VMG for details.',
+        })}
+      />
+      <ApprovalSteps steps={buildSteps(customer)} />
+      <AppText variant="title3">Available after approval</AppText>
+      <LockedFeatureList items={LOCKED_FEATURES} />
+      <View style={styles.spacer} />
+    </ScreenLayout>
   );
 };
 

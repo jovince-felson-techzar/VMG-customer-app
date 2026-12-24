@@ -4,14 +4,6 @@ import AppText from '../../../components/ui/AppText';
 import StatusChip from '../../../components/ui/StatusChip';
 import { COLORS, SPACING } from '../../../constants/theme';
 
-/**
- * Trip ID + status chip, big title and description (Figma "Trip Header").
- *
- * @param {string} tripId
- * @param {{label: string, tone: string}} chip
- * @param {string} title
- * @param {string} description
- */
 const TripHeader = ({ tripId, chip, title, description }) => (
   <View style={styles.header}>
     <View style={styles.top}>

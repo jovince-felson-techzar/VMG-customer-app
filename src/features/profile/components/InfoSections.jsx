@@ -10,7 +10,6 @@ import { ProfileLockIcon } from '../../../assets/icons';
 
 const EMPTY_VALUE = '—';
 
-/** "🔒 Set by VMG" pill next to a section title. */
 export const SetByVmgBadge = memo(() => (
   <View style={styles.badge}>
     <IconBox Icon={ProfileLockIcon} size={ICON_SIZES.xxs} />
@@ -20,12 +19,6 @@ export const SetByVmgBadge = memo(() => (
   </View>
 ));
 
-/**
- * Read-only profile sections: caption (+ "Set by VMG"), white rows and an
- * optional note under the rows.
- *
- * @param {Array} sections - [{ title, setByVmg, rows: [{ label, value }], note }]
- */
 const InfoSections = ({ sections }) =>
   sections.map(section => (
     <Fragment key={section.title}>
@@ -40,12 +33,20 @@ const InfoSections = ({ sections }) =>
             key={row.label}
             label={row.label}
             value={row.value}
-            valueColor={row.value === EMPTY_VALUE ? COLORS.placeholder : COLORS.textPrimary}
+            valueColor={
+              row.value === EMPTY_VALUE
+                ? COLORS.placeholder
+                : COLORS.textPrimary
+            }
           />
         ))}
       </GroupedList>
       {section.note ? (
-        <AppText variant="footnote" color={COLORS.textSecondary} style={styles.note}>
+        <AppText
+          variant="footnote"
+          color={COLORS.textSecondary}
+          style={styles.note}
+        >
           {section.note}
         </AppText>
       ) : null}

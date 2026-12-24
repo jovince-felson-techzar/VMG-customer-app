@@ -12,15 +12,14 @@ import {
   SPACING,
 } from '../../constants/theme';
 
-/**
- * App button (Figma "Button" – Primary / Secondary).
- *
- * @param {'primary'|'secondary'} variant
- * @param {string}                title
- * @param {Component}             Icon    - optional icon from assets/icons
- * @param {Function}              onPress
- */
-const Button = ({ variant = 'primary', title, Icon, onPress, disabled, style }) => {
+const Button = ({
+  variant = 'primary',
+  title,
+  Icon,
+  onPress,
+  disabled,
+  style,
+}) => {
   const isPrimary = variant === 'primary';
 
   return (
@@ -37,8 +36,13 @@ const Button = ({ variant = 'primary', title, Icon, onPress, disabled, style }) 
         style,
       ]}
     >
-      {Icon ? <Icon width={ICON_SIZES.default} height={ICON_SIZES.default} /> : null}
-      <AppText variant="headline" color={isPrimary ? COLORS.white : COLORS.textPrimary}>
+      {Icon ? (
+        <Icon width={ICON_SIZES.default} height={ICON_SIZES.default} />
+      ) : null}
+      <AppText
+        variant="headline"
+        color={isPrimary ? COLORS.white : COLORS.textPrimary}
+      >
         {title}
       </AppText>
     </Pressable>

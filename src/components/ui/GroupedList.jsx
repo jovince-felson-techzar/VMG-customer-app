@@ -2,14 +2,6 @@ import React, { Children, Fragment, isValidElement, memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BORDER_WIDTH, COLORS, RADIUS, SPACING } from '../../constants/theme';
 
-/**
- * Rounded group of rows (iOS inset grouped list). Hairline
- * separators are added between rows automatically.
- *
- * @param {string}  backgroundColor - group background (default field grey)
- * @param {boolean} separators      - show hairlines between rows
- * @param {number}  separatorInset  - left inset of the hairline
- */
 const GroupedList = ({
   children,
   backgroundColor = COLORS.fieldBackground,
@@ -24,7 +16,12 @@ const GroupedList = ({
       {rows.map((row, index) => (
         <Fragment key={row.key ?? index}>
           {separators && index > 0 ? (
-            <View style={[styles.separator, { backgroundColor, paddingLeft: separatorInset }]}>
+            <View
+              style={[
+                styles.separator,
+                { backgroundColor, paddingLeft: separatorInset },
+              ]}
+            >
               <View style={styles.hairline} />
             </View>
           ) : null}

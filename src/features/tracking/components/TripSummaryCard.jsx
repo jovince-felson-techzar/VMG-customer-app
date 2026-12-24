@@ -11,12 +11,6 @@ import {
   SPACING,
 } from '../../../constants/theme';
 
-/**
- * Grey card: "Taiping ●——● Shah Alam" and Pickup · Load · Price.
- *
- * @param {object}  trip         - { fromCity, toCity, pickupTime, load, price }
- * @param {boolean} pricePending - price not confirmed yet (orange "Pending")
- */
 const TripSummaryCard = ({ trip, pricePending = false }) => (
   <View style={styles.card}>
     <View style={styles.route}>

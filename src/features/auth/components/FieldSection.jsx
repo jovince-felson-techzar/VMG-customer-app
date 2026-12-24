@@ -5,10 +5,6 @@ import { useScrollToInput } from '../../../components/layout/KeyboardScrollConte
 import { useRegistrationField } from '../hooks';
 import { useRegistrationForm } from './RegistrationFormContext';
 
-/**
- * One form row bound to its own field in the registration store.
- * Only this row re-renders while the user types in it.
- */
 const BoundRow = memo(({ field }) => {
   const { key, type = 'input', label, placeholder, inputProps } = field;
   const [value, setValue] = useRegistrationField(key);
@@ -23,12 +19,25 @@ const BoundRow = memo(({ field }) => {
     },
     [form, key],
   );
-  const handleFocus = useCallback(() => scrollToInput(inputRef.current), [scrollToInput]);
+  const handleFocus = useCallback(
+    () => scrollToInput(inputRef.current),
+    [scrollToInput],
+  );
   const handleSubmit = useCallback(() => form.focusNext(key), [form, key]);
-  const handleOpenSelect = useCallback(() => form.openSelect(field), [field, form]);
+  const handleOpenSelect = useCallback(
+    () => form.openSelect(field),
+    [field, form],
+  );
 
   if (type === 'toggle') {
-    return <FormRow type="toggle" label={label} toggled={!!value} onToggle={setValue} />;
+    return (
+      <FormRow
+        type="toggle"
+        label={label}
+        toggled={!!value}
+        onToggle={setValue}
+      />
+    );
   }
 
   if (type === 'select') {
@@ -65,11 +74,6 @@ const BoundRow = memo(({ field }) => {
   );
 });
 
-/**
- * Renders one section from registrationFields.js.
- *
- * @param {object} section - { title, note, fields }
- */
 const FieldSection = ({ section }) => (
   <FormSection title={section.title} note={section.note}>
     {section.fields.map(field => (

@@ -5,7 +5,6 @@ import { CUSTOMER_TYPES } from '../../registrationPayload';
 import { useRegistrationSubmit } from '../../hooks';
 import { SPACING } from '../../../../constants/theme';
 
-/** Individual 2 / 2 – Address. Submits the registration. */
 const IndividualAddressScreen = () => {
   const [submit, submitting] = useRegistrationSubmit(CUSTOMER_TYPES.INDIVIDUAL);
 

@@ -2,20 +2,22 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import AppText from '../ui/AppText';
 import IconBox from '../ui/IconBox';
-import { COLORS, ICON_SIZES, OPACITY, SIZES, SPACING } from '../../constants/theme';
+import {
+  COLORS,
+  ICON_SIZES,
+  OPACITY,
+  SIZES,
+  SPACING,
+} from '../../constants/theme';
 import { BackIcon } from '../../assets/icons';
 
-/**
- * iOS-style navigation bar (Figma "Nav Bar"): back button, centred
- * title and an optional right action.
- *
- * @param {string}   title
- * @param {string}   backLabel     - text next to the back chevron (default "Back")
- * @param {Function} onBack        - back pressed; hides the back button when missing
- * @param {string}   actionLabel   - optional right action text
- * @param {Function} onAction
- */
-const NavBar = ({ title, backLabel = 'Back', onBack, actionLabel, onAction }) => (
+const NavBar = ({
+  title,
+  backLabel = 'Back',
+  onBack,
+  actionLabel,
+  onAction,
+}) => (
   <View style={styles.bar}>
     <View style={styles.side}>
       {onBack ? (
@@ -34,13 +36,22 @@ const NavBar = ({ title, backLabel = 'Back', onBack, actionLabel, onAction }) =>
       ) : null}
     </View>
 
-    <AppText variant="headline" numberOfLines={1} style={styles.title} accessibilityRole="header">
+    <AppText
+      variant="headline"
+      numberOfLines={1}
+      style={styles.title}
+      accessibilityRole="header"
+    >
       {title}
     </AppText>
 
     <View style={[styles.side, styles.right]}>
       {actionLabel ? (
-        <Pressable onPress={onAction} hitSlop={SPACING.md} accessibilityRole="button">
+        <Pressable
+          onPress={onAction}
+          hitSlop={SPACING.md}
+          accessibilityRole="button"
+        >
           <AppText variant="body" color={COLORS.primary}>
             {actionLabel}
           </AppText>

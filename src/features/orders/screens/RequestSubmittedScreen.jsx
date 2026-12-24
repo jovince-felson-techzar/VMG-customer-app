@@ -11,20 +11,20 @@ import { COLORS, RADIUS, SPACING } from '../../../constants/theme';
 const NEXT_STEPS = [
   {
     title: 'Planner review',
-    description: 'We verify your details, confirm the price and set the trip type.',
+    description:
+      'We verify your details, confirm the price and set the trip type.',
   },
-  { title: 'Driver & truck assigned', description: 'A planner assigns a driver and truck.' },
+  {
+    title: 'Driver & truck assigned',
+    description: 'A planner assigns a driver and truck.',
+  },
   {
     title: 'Trip accepted',
-    description: 'You get the driver and truck details once the driver confirms.',
+    description:
+      'You get the driver and truck details once the driver confirms.',
   },
 ];
 
-/**
- * Booking – Request submitted confirmation.
- * Params from POST /bookings/me: `bookingId` (number) and `bookingCode` (e.g. "TRP-00001").
- * "Track request" opens the booking's detail (TripReview).
- */
 const RequestSubmittedScreen = ({ navigation, route }) => {
   const { bookingId, bookingCode } = route.params ?? {};
 
@@ -42,24 +42,37 @@ const RequestSubmittedScreen = ({ navigation, route }) => {
             title="Track request"
             onPress={() =>
               bookingId
-                ? navigation.replace('TripReview', { bookingId, tripId: bookingCode })
+                ? navigation.replace('TripReview', {
+                    bookingId,
+                    tripId: bookingCode,
+                  })
                 : navigation.popTo('MainTabs', { tab: 'trips', at: Date.now() })
             }
           />
           <Button
             variant="secondary"
             title="Back to home"
-            onPress={() => navigation.popTo('MainTabs', { tab: 'home', at: Date.now() })}
+            onPress={() =>
+              navigation.popTo('MainTabs', { tab: 'home', at: Date.now() })
+            }
           />
         </>
       }
     >
       <SuccessBadge />
       <View style={styles.badgeSpacer} />
-      <AppText variant="title1" style={styles.center} accessibilityRole="header">
+      <AppText
+        variant="title1"
+        style={styles.center}
+        accessibilityRole="header"
+      >
         Request submitted
       </AppText>
-      <AppText variant="body" color={COLORS.textSecondary} style={styles.center}>
+      <AppText
+        variant="body"
+        color={COLORS.textSecondary}
+        style={styles.center}
+      >
         {bookingCode
           ? `Booking ${bookingCode} has been sent to our planner.`
           : 'Your booking has been sent to our planner.'}

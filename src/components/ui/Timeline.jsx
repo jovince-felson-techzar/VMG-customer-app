@@ -12,15 +12,6 @@ import {
 } from '../../constants/theme';
 import { HomeStepCheckIcon } from '../../assets/icons';
 
-/**
- * Vertical progress timeline (approval steps, trip status).
- *
- * @param {Array}  steps      - [{ label, meta, description, note, status: 'done'|'current'|'todo' }]
- *                              `meta` shows on the right (date / time), `description`
- *                              under the current step (brand colour), `note` under any step.
- * @param {number} lineHeight - minimum connector height between dots
- * @param {Component} CheckIcon - tick drawn in "done" dots
- */
 const Timeline = ({
   steps,
   lineHeight = CONTROL_SIZES.timelineLine.height,
@@ -39,7 +30,12 @@ const Timeline = ({
                 <IconBox Icon={CheckIcon} size={ICON_SIZES.xxs} />
               </View>
             ) : (
-              <View style={[styles.dot, status === 'current' ? styles.dotCurrent : styles.dotTodo]} />
+              <View
+                style={[
+                  styles.dot,
+                  status === 'current' ? styles.dotCurrent : styles.dotTodo,
+                ]}
+              />
             )}
             {!isLast ? (
               <View
@@ -55,8 +51,12 @@ const Timeline = ({
           <View style={styles.body}>
             <View style={styles.texts}>
               <AppText
-                variant={status === 'current' ? 'subheadlineSemiBold' : 'subheadline'}
-                color={status === 'todo' ? COLORS.textTertiary : COLORS.textPrimary}
+                variant={
+                  status === 'current' ? 'subheadlineSemiBold' : 'subheadline'
+                }
+                color={
+                  status === 'todo' ? COLORS.textTertiary : COLORS.textPrimary
+                }
                 style={styles.label}
               >
                 {item.label}

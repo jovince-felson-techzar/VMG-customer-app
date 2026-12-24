@@ -1,21 +1,14 @@
-import React, { forwardRef, memo, useCallback, useImperativeHandle, useRef, useState } from 'react';
+import React, {
+  forwardRef,
+  memo,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 
-/*
- * Interactive OpenStreetMap map (Leaflet in a WebView) for "Choose on map".
- *
- * The screen draws the pin in the middle; this map reports its centre:
- *   onMoveStart()            – the customer started panning / zooming
- *   onCenterChange({ latitude, longitude }) – the map stopped (also once at start)
- *   onLoadError()            – Leaflet / the page could not load (offline)
- * ref.moveTo(latitude, longitude, zoom?) moves the map (e.g. to the GPS position).
- *
- * Leaflet is loaded from a pinned CDN version with Subresource Integrity, so
- * a changed file is refused. Tiles: tile.openstreetmap.org – fine for light
- * use; a production app with many users should switch the tile URL to a
- * tile provider (see the OSM tile usage policy).
- */
 const LEAFLET = {
   css: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   cssIntegrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',
@@ -23,7 +16,6 @@ const LEAFLET = {
   jsIntegrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',
 };
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-// Identifies the app to the tile server (OSM asks for a valid Referer).
 const BASE_URL = 'https://vmgtransport.com.my/';
 const PIN_ZOOM = 17;
 
@@ -52,18 +44,20 @@ const buildHtml = ({ latitude, longitude, zoom }) => `<!DOCTYPE html>
   }
 </script></body></html>`;
 
-/**
- * @param {{latitude: number, longitude: number}} initialCenter
- * @param {number}   initialZoom
- * @param {Function} onMoveStart
- * @param {Function} onCenterChange
- * @param {Function} onLoadError
- */
 const MapPicker = forwardRef(
-  ({ initialCenter, initialZoom = PIN_ZOOM, onMoveStart, onCenterChange, onLoadError, style }, ref) => {
+  (
+    {
+      initialCenter,
+      initialZoom = PIN_ZOOM,
+      onMoveStart,
+      onCenterChange,
+      onLoadError,
+      style,
+    },
+    ref,
+  ) => {
     const webView = useRef(null);
 
-    // Built once: later prop changes must not reload the page (the map would jump back).
     const [source] = useState(() => ({
       html: buildHtml({
         latitude: Number(initialCenter.latitude),
@@ -76,7 +70,9 @@ const MapPicker = forwardRef(
     useImperativeHandle(ref, () => ({
       moveTo: (latitude, longitude, zoom = PIN_ZOOM) =>
         webView.current?.injectJavaScript(
-          `window.setCenter && window.setCenter(${Number(latitude)}, ${Number(longitude)}, ${Number(zoom)}); true;`,
+          `window.setCenter && window.setCenter(${Number(latitude)}, ${Number(
+            longitude,
+          )}, ${Number(zoom)}); true;`,
         ),
     }));
 
@@ -91,7 +87,10 @@ const MapPicker = forwardRef(
         if (message.type === 'moving') {
           onMoveStart?.();
         } else if (message.type === 'center') {
-          onCenterChange?.({ latitude: message.latitude, longitude: message.longitude });
+          onCenterChange?.({
+            latitude: message.latitude,
+            longitude: message.longitude,
+          });
         } else if (message.type === 'error') {
           onLoadError?.();
         }

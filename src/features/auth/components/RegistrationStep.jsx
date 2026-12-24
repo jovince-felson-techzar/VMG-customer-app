@@ -12,7 +12,6 @@ import { registrationStore } from '../registrationStore';
 import { getOptionLabels } from '../registrationOptions';
 import { SPACING } from '../../../constants/theme';
 
-/** Options for a select field (API list, or dependent list using the parent's value). */
 const getOptions = field => {
   if (field.optionsKey) {
     return getOptionLabels(field.optionsKey);
@@ -24,23 +23,6 @@ const getOptions = field => {
   return field.options ?? [];
 };
 
-/**
- * Shared layout for every registration step screen:
- * nav bar, step header, optional customer-type chip, extra content,
- * the form sections, and the pinned primary button.
- *
- * Form values live in registrationStore, so this component does not
- * re-render while the user types.
- *
- * @param {number}    step, total, title, description - StepHeader
- * @param {'company'|'individual'} customerType       - shows the chip when set
- * @param {ReactNode} extra        - content between the chip and the sections
- * @param {Array}     sections     - from registrationFields.js
- * @param {string}    buttonTitle
- * @param {Function}  onContinue
- * @param {boolean}   busy         - disables the button while an API call runs
- * @param {number}    sectionGap   - vertical gap between blocks (Figma: 28 company, 22 individual)
- */
 const RegistrationStep = ({
   step,
   total,
@@ -58,7 +40,6 @@ const RegistrationStep = ({
   const [activeSelect, setActiveSelect] = useState(null);
   const inputRefs = useRef(new Map());
 
-  // Text inputs in screen order – used for the keyboard "next" chain.
   const inputKeys = useMemo(
     () =>
       sections
@@ -106,22 +87,35 @@ const RegistrationStep = ({
     [activeSelect],
   );
   const closeSelect = useCallback(() => setActiveSelect(null), []);
-  const changeCustomerType = useCallback(() => navigation.popTo('CustomerType'), [navigation]);
+  const changeCustomerType = useCallback(
+    () => navigation.popTo('CustomerType'),
+    [navigation],
+  );
 
   const navBar = useMemo(
     () => ({ title: 'Create account', onBack: navigation.goBack }),
     [navigation],
   );
-  const contentStyle = useMemo(() => [styles.content, { gap: sectionGap }], [sectionGap]);
+  const contentStyle = useMemo(
+    () => [styles.content, { gap: sectionGap }],
+    [sectionGap],
+  );
 
   return (
     <RegistrationFormContext.Provider value={form}>
       <ScreenLayout
         navBar={navBar}
         contentStyle={contentStyle}
-        footer={<Button title={buttonTitle} onPress={onContinue} disabled={busy} />}
+        footer={
+          <Button title={buttonTitle} onPress={onContinue} disabled={busy} />
+        }
       >
-        <StepHeader step={step} total={total} title={title} description={description} />
+        <StepHeader
+          step={step}
+          total={total}
+          title={title}
+          description={description}
+        />
         {customerType ? (
           <CustomerTypeChip type={customerType} onChange={changeCustomerType} />
         ) : null}
@@ -135,7 +129,9 @@ const RegistrationStep = ({
         visible={!!activeSelect}
         title={activeSelect?.label}
         options={activeSelect ? getOptions(activeSelect) : undefined}
-        value={activeSelect ? registrationStore.get(activeSelect.key) : undefined}
+        value={
+          activeSelect ? registrationStore.get(activeSelect.key) : undefined
+        }
         onSelect={handleSelect}
         onClose={closeSelect}
       />

@@ -3,25 +3,29 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import AppText from './AppText';
 import IconBox from './IconBox';
 import Toggle from './Toggle';
-import { COLORS, ICON_SIZES, INPUT_TEXT, SIZES, SPACING } from '../../constants/theme';
+import {
+  COLORS,
+  ICON_SIZES,
+  INPUT_TEXT,
+  SIZES,
+  SPACING,
+} from '../../constants/theme';
 import { ChevronsIcon, RegisterLockIcon } from '../../assets/icons';
 
-/**
- * Grouped form row with a small label above the value (Figma "Form Row").
- *
- * @param {'input'|'select'|'locked'|'toggle'} type
- * @param {string}   label
- * @param {string}   value
- * @param {string}   placeholder
- * @param {Function} onChangeText  - input
- * @param {Function} onPress       - select (opens a picker)
- * @param {boolean}  toggled       - toggle
- * @param {Function} onToggle      - toggle
- * Any other prop is passed to the TextInput (type "input").
- */
 const FormRow = forwardRef(
   (
-    { type = 'input', label, value, placeholder, onChangeText, onPress, toggled, onToggle, style, ...inputProps },
+    {
+      type = 'input',
+      label,
+      value,
+      placeholder,
+      onChangeText,
+      onPress,
+      toggled,
+      onToggle,
+      style,
+      ...inputProps
+    },
     ref,
   ) => {
     if (type === 'toggle') {
@@ -30,7 +34,11 @@ const FormRow = forwardRef(
           <AppText variant="body" style={styles.flex}>
             {label}
           </AppText>
-          <Toggle value={toggled} onValueChange={onToggle} accessibilityLabel={label} />
+          <Toggle
+            value={toggled}
+            onValueChange={onToggle}
+            accessibilityLabel={label}
+          />
         </View>
       );
     }
@@ -55,13 +63,20 @@ const FormRow = forwardRef(
               variant="body"
               numberOfLines={1}
               color={
-                isLocked ? COLORS.textTertiary : hasValue ? COLORS.textPrimary : COLORS.placeholder
+                isLocked
+                  ? COLORS.textTertiary
+                  : hasValue
+                  ? COLORS.textPrimary
+                  : COLORS.placeholder
               }
             >
               {value || placeholder}
             </AppText>
           </View>
-          <IconBox Icon={isLocked ? RegisterLockIcon : ChevronsIcon} size={ICON_SIZES.lg} />
+          <IconBox
+            Icon={isLocked ? RegisterLockIcon : ChevronsIcon}
+            size={ICON_SIZES.lg}
+          />
         </Pressable>
       );
     }
